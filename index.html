@@ -56,6 +56,25 @@ header nav #yilBtn.aktif{border-bottom-color:#fff;font-weight:700}
 .kaynakCubugu{background:var(--kutu);border-radius:12px;padding:6px;margin-bottom:12px}
 #sekmeler{display:flex;flex-wrap:wrap;gap:6px}
 .bilgiUst #baslik{font-size:19px;margin:0;line-height:1.3}
+.kunyeSag{min-width:0}
+#ozet{margin-top:0;line-height:1.6}
+.puanSatiri{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:14px 0}
+.puanKutu{display:flex;align-items:center;gap:10px}
+.puanKutu small{color:var(--soluk)}
+.puanKutu div>small:first-child{display:block;color:var(--altin)}
+.puanIm{width:52px;height:52px;border:2px solid var(--altin);border-radius:8px;display:grid;place-items:center;font-size:28px;color:var(--altin)}
+#fragmanBtn{display:flex;align-items:center;gap:12px;border-radius:40px;padding:6px 22px 6px 6px}
+#fragmanBtn:disabled{opacity:.55;cursor:default}
+.fragResim{width:46px;height:46px;border-radius:50%;background:#555 center/cover;display:grid;place-items:center;color:#fff;text-shadow:0 0 6px #000}
+#bilgiTablo{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px 10px;margin:0 0 6px}
+#bilgiTablo dt{font-weight:700;color:var(--metin);font-size:15px;margin:0}
+#bilgiTablo dd{margin:0;display:flex;flex-wrap:wrap;gap:8px;color:var(--soluk)}
+.bcip{background:var(--buton);color:var(--metin);border-radius:6px;padding:1px 8px;text-decoration:none;font-size:14px}
+#bilgiTablo a.bcip{color:var(--metin)}
+#bilgiTablo a.bcip:hover{background:var(--vurgu);color:#fff}
+.kunyeSag .oyuncuSerit{gap:12px;padding:12px 0}
+.kunyeSag .oyuncuSerit a{flex:0 0 92px;font-weight:700;font-size:13px;overflow-wrap:anywhere}
+.kunyeSag .yuvarlak{width:92px;height:92px;border-radius:10px}
 .seriBaslik{grid-column:1/-1;margin:10px 0 0;padding:6px 10px;border-left:4px solid var(--vurgu);background:var(--baslikKutu);font-size:1rem}
 button{background:var(--buton);color:var(--butonMetin);border:0;border-radius:8px;padding:9px 16px;cursor:pointer;font:inherit}
 header button{background:var(--koyu)}
@@ -125,13 +144,12 @@ textarea{width:100%;background:var(--buton);color:var(--butonMetin);border:0;bor
 .yuvarlak{width:100px;height:100px;border-radius:50%;overflow:hidden;background:var(--buton);display:grid;place-items:center;font-size:36px;margin-bottom:6px}
 .yuvarlak img{width:100%;height:100%;object-fit:cover}
 .afisSutun{display:flex;flex-direction:column;gap:10px;align-self:start;min-width:0}
-.afisSutun button{width:100%;padding:11px}
-.afisSutun button:disabled{opacity:.55;cursor:default}
+.afisSutun .afis{align-self:stretch;width:100%}
 #silOnay{width:min(360px,92vw);text-align:center}
 #silOnay p{margin:0 0 16px;font-size:1.05rem;overflow-wrap:anywhere}
 #silOnay div{display:flex;gap:10px}
 #silOnay button{flex:1;padding:11px}
-@media(max-width:640px){.kunye{grid-template-columns:1fr}.afisSutun{width:180px}}
+@media(max-width:640px){.kunye{grid-template-columns:1fr}.afisSutun{width:min(260px,100%);justify-self:center}}
 [hidden]{display:none!important}
 @media(max-width:760px){.detay{grid-template-columns:1fr}.izgara{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
 .altSatir{display:flex;gap:6px;margin-bottom:6px}
@@ -152,14 +170,9 @@ header{position:relative;z-index:5}
 .ustIsik::after{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27360%27%20height%3D%2784%27%20viewBox%3D%270%200%20360%2084%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27p%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%237a4a10%27/%3E%3Cstop%20offset%3D%27.45%27%20stop-color%3D%27%23ffd27a%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%238a5614%27/%3E%3C/linearGradient%3E%3CradialGradient%20id%3D%27c%27%20cy%3D%27.55%27%20r%3D%27.55%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23fffbe8%27/%3E%3Cstop%20offset%3D%27.4%27%20stop-color%3D%27%23ffe48c%27/%3E%3Cstop%20offset%3D%27.7%27%20stop-color%3D%27%23ffb832%27%20stop-opacity%3D%27.9%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23d9700b%27%20stop-opacity%3D%27.65%27/%3E%3C/radialGradient%3E%3CradialGradient%20id%3D%27h%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23ffd47a%27%20stop-opacity%3D%27.8%27/%3E%3Cstop%20offset%3D%27.35%27%20stop-color%3D%27%23ffae2e%27%20stop-opacity%3D%27.45%27/%3E%3Cstop%20offset%3D%27.65%27%20stop-color%3D%27%23ff9500%27%20stop-opacity%3D%27.16%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23ff8a00%27%20stop-opacity%3D%270%27/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle%20cx%3D%2790%27%20cy%3D%2734.6%27%20r%3D%2727%27%20fill%3D%27url%28%23h%29%27/%3E%3Ccircle%20cx%3D%27210%27%20cy%3D%2743.3%27%20r%3D%2727%27%20fill%3D%27url%28%23h%29%27/%3E%3Ccircle%20cx%3D%27330%27%20cy%3D%2728.9%27%20r%3D%2727%27%20fill%3D%27url%28%23h%29%27/%3E%3C/svg%3E");animation-delay:-3s}
 @media(prefers-reduced-motion:reduce){.ustIsik::before,.ustIsik::after{animation:none}}
 .duzen{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:24px;align-items:start}
-.duzen .kunye{grid-template-columns:210px minmax(0,1fr)}
-.bilgiUst{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--cizgi);padding-bottom:10px}
-#ustPuan{white-space:nowrap;font-size:20px;color:var(--altin)}
-#ozet{max-height:170px;overflow:auto;margin:12px 0}
-#bilgiTablo{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:1px;background:var(--cizgi);border:1px solid var(--cizgi);margin:10px 0}
-#bilgiTablo div{background:var(--kutu);padding:8px 10px}
-#bilgiTablo small{display:block}
-#yonetmenSatiri a{color:var(--pembe);text-decoration:none}
+.duzen .kunye{grid-template-columns:clamp(220px,36%,300px) minmax(0,1fr);gap:24px}
+.bilgiUst{margin:18px 0 10px}
+#ustPuan{font-size:28px;color:var(--altin)}
 .genis{display:block;width:100%;margin-bottom:8px;padding:12px}
 .yanKutu{background:var(--kutu);border-radius:10px;margin-top:16px;overflow:hidden}
 .yanKutu h3{font-size:16px;padding:12px 16px;background:var(--baslikKutu)}
@@ -181,7 +194,7 @@ header{position:relative;z-index:5}
 .eylem{display:flex;gap:6px;justify-content:flex-end;padding:0 10px 10px}
 .eylem button{padding:5px 12px}
 @media(max-width:900px){.duzen{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:640px){.duzen .kunye{grid-template-columns:1fr}#bilgiTablo{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.duzen .kunye{grid-template-columns:1fr}}
 #filmPenceresi{width:min(860px,96vw);max-height:92vh;padding-bottom:0}
 #filmPenceresi fieldset{border:1px solid var(--cizgi);border-radius:10px;padding:12px 14px;margin:0 0 14px;min-width:0}
 #filmPenceresi legend{font-weight:700;padding:0 6px;color:var(--pembe)}
@@ -268,28 +281,24 @@ button.aktif,button.sil,.slayt,.ok,.kapak,.rozet,.yanListe .im{color:#fff}
     </div>
     <div class="duzen">
     <div>
+    <div class="bilgiUst"><h2 id="baslik"></h2></div>
     <div class="kutu kunye">
-      <div class="afisSutun">
-        <div class="afis" id="afis"></div>
-        <button id="fragmanBtn">▶ Fragman</button>
-      </div>
-      <div>
-        <div class="bilgiUst"><div><h2 id="baslik"></h2></div><b id="ustPuan"></b></div>
+      <div class="afisSutun"><div class="afis" id="afis"></div></div>
+      <div class="kunyeSag">
         <p id="ozet"></p>
-        <div id="bilgiSatirlari"></div>
-        <div id="bilgiTablo"></div>
-        <div id="yonetmenSatiri"></div>
-        <div class="satir">
+        <div class="puanSatiri">
+          <div class="puanKutu"><span class="puanIm" aria-hidden="true">★</span><div><small>Site Puanı</small><b id="ustPuan"></b> <small id="ustOy"></small></div></div>
+          <button id="fragmanBtn"><span class="fragResim" id="fragResim" aria-hidden="true">▶</span><span id="fragYazi">Fragman</span></button>
           <button id="begenBtn"></button>
         </div>
+        <dl id="bilgiTablo"></dl>
+        <div class="oyuncuSerit" id="oyuncuSerit"></div>
         <div class="satir" id="adminSatiri" hidden>
           <button id="duzenleBtn">Düzenle</button>
           <button id="silBtn" class="sil">Sil</button>
         </div>
       </div>
     </div>
-    <h2 class="bolumBaslik">Oyuncular</h2>
-    <div class="oyuncuSerit" id="oyuncuSerit"></div>
     <div id="benzerAlani">
       <h2 class="bolumBaslik">Benzer Filmler</h2>
       <div class="izgara" id="benzer"></div>
@@ -577,7 +586,8 @@ function tepkiCiz(f){
   const yazi = el("div");
   yazi.append(el("b", bunun.length ? ort.toFixed(1) + " / 10" : "- / 10"), el("small", bunun.length + " oy"));
   $("sitePuan").replaceChildren(el("i", "★"), yazi);
-  $("ustPuan").textContent = bunun.length ? "★ " + ort.toFixed(1) : "";
+  $("ustPuan").textContent = bunun.length ? ort.toFixed(1) : "-";
+  $("ustOy").textContent = "(" + bunun.length + " oy)";
   const begendi = benimMi(begeniler, f), listede = benimMi(liste, f), izledi = benimMi(izlenen, f);
   $("begenBtn").textContent = (begendi ? "♥ Beğendin " : "♡ Beğen ") + begeniler.filter(x => x.film_id === f.id).length;
   $("begenBtn").className = begendi ? "aktif" : "";
@@ -591,11 +601,24 @@ function tepkiCiz(f){
 }
 
 function bilgiCiz(f){
-  $("bilgiSatirlari").replaceChildren(...[["Tür", f.tur], ["Dil", f.dil]].filter(x => x[1]).map(x => {
-    const p = el("p"); p.append(el("span", x[0] + ": ", "soluk"), x[1]); return p;
+  const cip = (yazi, hash) => {
+    const c = el(hash === undefined ? "span" : "a", String(yazi), "bcip");
+    if(hash !== undefined) c.href = "#" + hash;
+    return c;
+  };
+  const seri = (f.seri || "").trim();
+  $("bilgiTablo").replaceChildren(...[
+    ["Süre", [f.sure ? f.sure + " dakika" : ""]],
+    ["İzlenme", [(f.izlenme || 0).toLocaleString("tr-TR") + " izlenme"]],
+    ["Yıl - Ülke", [f.yil && cip(f.yil, "yil-" + f.yil), f.ulke && cip(f.ulke)]],
+    ["Türler", turleri(f).map(t => cip(t, "tur-" + encodeURIComponent(t)))],
+    ["Yönetmen", [f.yonetmen && cip(f.yonetmen, "kisi-" + encodeURIComponent(f.yonetmen))]],
+    ["Kategori", [cip("Filmler", ""), seri && cip(seri + " Serisi", "seri"), f.izlemeli && cip("Ölmeden İzle", "olmeden")]]
+  ].flatMap(([ad, degerler]) => {
+    const dd = el("dd"), dolu = degerler.flat().filter(Boolean);
+    dd.append(...(dolu.length ? dolu : ["-"]));
+    return [el("dt", ad), dd];
   }));
-  $("bilgiTablo").replaceChildren(...[["Süre", f.sure && f.sure + " dakika"], ["İzlenme", "👁 " + (f.izlenme || 0).toLocaleString("tr-TR") + " izlenme"], ["Yıl", f.yil], ["Ülke", f.ulke]]
-    .map(x => { const d = el("div"); d.append(el("small", x[0]), el("b", x[1] || "-")); return d; }));
 }
 
 const DILLER = { altyazi:{ ad:"Türkçe Altyazılı", ara:"altyaz", im:"CC", sinif:"" }, dublaj:{ ad:"Türkçe Dublaj", ara:"dublaj", im:"TR", sinif:"tr" } };
@@ -802,7 +825,10 @@ async function tepki(islem){
 
 function detayCiz(f){
   $("fragmanBtn").disabled = !f.fragman_link;
-  $("fragmanBtn").textContent = f.fragman_link ? "▶ Fragman" : "Fragman yok";
+  $("fragYazi").textContent = f.fragman_link ? "Fragman" : "Fragman yok";
+  const fyt = temizle(f.fragman_link).match(/youtube\.com\/embed\/([\w-]{11})/);
+  const fresim = fyt ? "https://img.youtube.com/vi/" + fyt[1] + "/hqdefault.jpg" : temizle(f.kapak) || temizle(f.poster);
+  $("fragResim").style.backgroundImage = fresim ? 'url("' + encodeURI(fresim) + '")' : "none";
   $("baslik").textContent = f.ad + " Filminin Bilgileri";
   $("izleAd").textContent = f.ad + " izle";
   $("izleAlt").textContent = [f.orijinal_ad, f.yil && "(" + f.yil + ")"].filter(Boolean).join(" ");
@@ -814,10 +840,6 @@ function detayCiz(f){
   bilgiCiz(f);
   yanCiz();
   onerCiz(f);
-  const y = el("span", "Yönetmen: ");
-  if(f.yonetmen){ const a = el("a", f.yonetmen); a.href = "#kisi-" + encodeURIComponent(f.yonetmen); y.append(a); }
-  else y.append("-");
-  $("yonetmenSatiri").replaceChildren(y);
   $("oyuncuSerit").replaceChildren(...(f.oyuncular || []).map(ad => {
     const a = el("a"); a.href = "#kisi-" + encodeURIComponent(ad);
     const d = el("div", "👤", "yuvarlak");
