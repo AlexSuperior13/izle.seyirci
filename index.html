@@ -95,7 +95,10 @@ textarea{width:100%;background:var(--buton);color:var(--butonMetin);border:0;bor
 .sahne{position:relative}
 .kapak{position:absolute;inset:0;width:100%;height:100%;border-radius:10px;padding:0;background:#000 center/cover;display:grid;place-items:center}
 .kapak::before{content:"";position:absolute;inset:0;background:#0006;border-radius:10px}
-.kapak span{position:relative;width:110px;height:110px;border:7px solid #fff;border-radius:50%;display:grid;place-items:center;font-size:44px;padding-left:8px}
+.kapak svg{position:relative;width:clamp(64px,13%,120px);height:auto;filter:drop-shadow(0 0 14px #ff6a3d99);transition:transform .15s}
+.kapak:hover svg,.kapak:focus-visible svg{transform:scale(1.12)}
+#kapakOnizleme{aspect-ratio:16/9;max-width:320px;border:1px dashed var(--cizgi);border-radius:8px;display:grid;place-items:center;overflow:hidden;color:var(--soluk);font-size:13px;margin-bottom:10px}
+#kapakOnizleme img{width:100%;height:100%;object-fit:cover}
 .ara-satir{justify-content:space-between}
 .ara-satir a{background:var(--kutu);color:var(--metin);text-decoration:none;border-radius:8px;padding:9px 16px}
 .kunye{display:grid;grid-template-columns:230px minmax(0,1fr);gap:28px}
@@ -242,7 +245,7 @@ button.aktif,button.sil,.slayt,.ok,.kapak,.rozet,.yanListe .im{color:#fff}
     <div class="yol"><a href="#">Anasayfa</a> › <a href="#">Tüm Filmler</a> › <b id="yolAd"></b></div>
     <div class="satir sahne">
       <div class="cerceve" id="oynatici" style="width:100%"></div>
-      <button class="kapak" id="kapak" aria-label="Oynat"><span>▶</span></button>
+      <button class="kapak" id="kapak" aria-label="Oynat"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="oynatRenk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd36b"/><stop offset=".5" stop-color="#ff6a2b"/><stop offset="1" stop-color="#c2334d"/></linearGradient></defs><path d="M24 12 88 50 24 88Z" fill="url(#oynatRenk)" stroke="url(#oynatRenk)" stroke-width="12" stroke-linejoin="round"/></svg></button>
     </div>
     <div class="satir ara-satir">
       <div class="satir" id="sekmeler" style="margin:0"></div>
@@ -410,6 +413,10 @@ button.aktif,button.sil,.slayt,.ok,.kapak,.rozet,.yanListe .im{color:#fff}
         <div id="posterOnizleme">Poster önizleme</div>
         <label>Poster resmi linki <input name="poster"></label>
       </div>
+      <label>Thumbnail (oynatıcı kapağı, yatay resim) linki <input name="kapak" placeholder="Boşsa YouTube kapağı ya da poster kullanılır"></label>
+      <label>veya bilgisayardan seç <input type="file" id="kapakDosya" accept="image/*"></label>
+      <p class="soluk" id="kapakDurum"></p>
+      <div id="kapakOnizleme">Thumbnail önizleme (16:9)</div>
       <label>Özet <textarea name="ozet" rows="5"></textarea></label>
     </fieldset>
 
@@ -515,7 +522,7 @@ function oynaticiyiKur(f){
   plyrKapat();
   $("oynatici").replaceChildren();
   const yt = temizle(f.film_link || f.fragman_link).match(/youtube\.com\/embed\/([\w-]{11})/);
-  const resim = yt ? "https://img.youtube.com/vi/" + yt[1] + "/hqdefault.jpg" : temizle(f.poster);
+  const resim = temizle(f.kapak) || (yt ? "https://img.youtube.com/vi/" + yt[1] + "/hqdefault.jpg" : temizle(f.poster));
   $("kapak").style.backgroundImage = resim ? 'url("' + encodeURI(resim) + '")' : "none";
   $("kapak").hidden = false;
 }
@@ -1017,6 +1024,40 @@ function cipleriCiz(){
   });
 }
 
+function kapakCiz(){
+  const kutu = $("kapakOnizleme"), adres = temizle($("filmFormu").elements.kapak.value);
+  if(!adres){ kutu.textContent = "Thumbnail önizleme (16:9)"; return; }
+  const r = el("img"); r.alt = "";
+  r.onerror = () => kutu.textContent = "Resim açılmadı";
+  r.src = adres;
+  kutu.replaceChildren(r);
+}
+
+async function kapakYukle(dosya){
+  const form = $("filmFormu"), no = formNo, durum = $("kapakDurum");
+  const dugmeler = form.querySelectorAll(".altCubuk button:not([data-kapat])");
+  dugmeler.forEach(d => d.disabled = true);
+  durum.textContent = "Resim yükleniyor…";
+  try{
+    const resim = await createImageBitmap(dosya);
+    const oran = Math.min(1, 1280 / resim.width), tuval = document.createElement("canvas");
+    tuval.width = Math.round(resim.width * oran); tuval.height = Math.round(resim.height * oran);
+    tuval.getContext("2d").drawImage(resim, 0, 0, tuval.width, tuval.height);
+    const veri = await new Promise(tamam => tuval.toBlob(tamam, "image/jpeg", .85));
+    const ad = Date.now() + "-" + Math.random().toString(36).slice(2, 8) + ".jpg";
+    const kova = db.storage.from("kapaklar");
+    const { error } = await kova.upload(ad, veri, { contentType:"image/jpeg" });
+    if(error) throw error;
+    if(no === formNo){
+      form.elements.kapak.value = kova.getPublicUrl(ad).data.publicUrl;
+      durum.textContent = "✓ Yüklendi. Kaydet'e basmayı unutma.";
+      kapakCiz();
+    }
+  }catch(e){ if(no === formNo) durum.textContent = "Yüklenemedi: " + (e.message || e); }
+  dugmeler.forEach(d => d.disabled = false);
+}
+$("kapakDosya").onchange = e => { if(e.target.files[0]) kapakYukle(e.target.files[0]); };
+
 function posterCiz(){
   const kutu = $("posterOnizleme"), adres = temizle($("filmFormu").elements.poster.value);
   if(!adres){ kutu.textContent = "Poster önizleme"; return; }
@@ -1103,7 +1144,7 @@ function formAc(film){
   form.dataset.id = film ? film.id : "";
   $("formBaslik").textContent = film ? "Filmi düzenle" : "Yeni film";
   $("filmHata").textContent = "";
-  if(film) for(const alan of ["ad","yil","yonetmen","ozet","tur","sure","orijinal_ad","ulke","dil","kalite","seri","poster","film_link","fragman_link"]) form.elements[alan].value = film[alan] ?? "";
+  if(film) for(const alan of ["ad","yil","yonetmen","ozet","tur","sure","orijinal_ad","ulke","dil","kalite","seri","kapak","poster","film_link","fragman_link"]) form.elements[alan].value = film[alan] ?? "";
   if(film) form.elements.oyuncular.value = (film.oyuncular || []).join(", ");
   formNo++;
   $("filmBilgi").textContent = "";
@@ -1111,7 +1152,8 @@ function formAc(film){
   form.elements.oneri.checked = !!film?.oneri;
   form.elements.izlemeli.checked = !!film?.izlemeli;
   $("kaydetYeni").hidden = !!film;
-  onerileriDoldur(); cipleriCiz(); posterCiz();
+  $("kapakDurum").textContent = "";
+  onerileriDoldur(); cipleriCiz(); posterCiz(); kapakCiz();
   if(!$("filmPenceresi").open) $("filmPenceresi").showModal();
   $("filmPenceresi").scrollTop = 0;
 }
@@ -1192,6 +1234,7 @@ temaYaz();
 $("otoDoldur").onclick = otoDoldur;
 ["film_link","fragman_link"].forEach(a => $("filmFormu").elements[a].onchange = otoDoldur);
 $("filmFormu").elements.poster.onchange = posterCiz;
+$("filmFormu").elements.kapak.onchange = kapakCiz;
 ["tur","dil","kalite"].forEach(a => $("filmFormu").elements[a].oninput = cipleriCiz);
 $("oyuncuSec").onchange = e => {
   const alan = $("filmFormu").elements.oyuncular, ad = e.target.value.trim(), liste = parcala(alan.value);
@@ -1276,6 +1319,7 @@ $("filmFormu").onsubmit = async e => {
   if(filmler.some(f => "oneri" in f) || form.elements.oneri.checked) film.oneri = form.elements.oneri.checked;
   if(filmler.some(f => "izlemeli" in f) || form.elements.izlemeli.checked) film.izlemeli = form.elements.izlemeli.checked;
   if(filmler.some(f => "seri" in f) || v("seri")) film.seri = v("seri");
+  if(filmler.some(f => "kapak" in f) || v("kapak")) film.kapak = temizle(v("kapak"));
   const id = form.dataset.id;
   const sorgu = id ? db.from("filmler").update(film).eq("id", id) : db.from("filmler").insert(film);
   dugmeler.forEach(d => d.disabled = true);
