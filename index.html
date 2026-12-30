@@ -113,7 +113,14 @@ textarea{width:100%;background:var(--buton);color:var(--butonMetin);border:0;bor
 .oyuncuSerit a{flex:0 0 100px;text-align:center;color:var(--metin);text-decoration:none;font-size:14px}
 .yuvarlak{width:100px;height:100px;border-radius:50%;overflow:hidden;background:var(--buton);display:grid;place-items:center;font-size:36px;margin-bottom:6px}
 .yuvarlak img{width:100%;height:100%;object-fit:cover}
-@media(max-width:640px){.kunye{grid-template-columns:1fr}.afis{width:180px}}
+.afisSutun{display:flex;flex-direction:column;gap:10px;align-self:start;min-width:0}
+.afisSutun button{width:100%;padding:11px}
+.afisSutun button:disabled{opacity:.55;cursor:default}
+#silOnay{width:min(360px,92vw);text-align:center}
+#silOnay p{margin:0 0 16px;font-size:1.05rem;overflow-wrap:anywhere}
+#silOnay div{display:flex;gap:10px}
+#silOnay button{flex:1;padding:11px}
+@media(max-width:640px){.kunye{grid-template-columns:1fr}.afisSutun{width:180px}}
 [hidden]{display:none!important}
 @media(max-width:760px){.detay{grid-template-columns:1fr}.izgara{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
 .altSatir{display:flex;gap:6px;margin-bottom:6px}
@@ -249,7 +256,10 @@ button.aktif,button.sil,.slayt,.ok,.kapak,.rozet,.yanListe .im{color:#fff}
     <div class="duzen">
     <div>
     <div class="kutu kunye">
-      <div class="afis" id="afis"></div>
+      <div class="afisSutun">
+        <div class="afis" id="afis"></div>
+        <button id="fragmanBtn">▶ Fragman</button>
+      </div>
       <div>
         <div class="bilgiUst"><div><h1 id="baslik"></h1><div class="soluk" id="orijinal"></div></div><b id="ustPuan"></b></div>
         <p id="ozet"></p>
@@ -257,7 +267,6 @@ button.aktif,button.sil,.slayt,.ok,.kapak,.rozet,.yanListe .im{color:#fff}
         <div id="bilgiTablo"></div>
         <div id="yonetmenSatiri"></div>
         <div class="satir">
-          <button id="fragmanBtn">▶ Fragman</button>
           <button id="begenBtn"></button>
         </div>
         <div class="satir" id="adminSatiri" hidden>
@@ -336,6 +345,11 @@ button.aktif,button.sil,.slayt,.ok,.kapak,.rozet,.yanListe .im{color:#fff}
   </aside>
   </div>
 </main>
+
+<dialog id="silOnay" aria-labelledby="silMesaj">
+  <p id="silMesaj"></p>
+  <div><button type="button" id="silEvet" class="sil">Sil</button><button type="button" id="silHayir" autofocus>İptal</button></div>
+</dialog>
 
 <dialog id="girisPenceresi">
   <form id="girisFormu">
@@ -758,6 +772,8 @@ async function tepki(islem){
 }
 
 function detayCiz(f){
+  $("fragmanBtn").disabled = !f.fragman_link;
+  $("fragmanBtn").textContent = f.fragman_link ? "▶ Fragman" : "Fragman yok";
   $("baslik").textContent = f.ad + (f.yil ? " (" + f.yil + ")" : "");
   $("yolAd").textContent = f.ad;
   $("orijinal").textContent = f.orijinal_ad || "";
@@ -827,7 +843,7 @@ async function yorumlariYukle(){
     if(admin || (uye && uye.id === y.user_id)){
       const sil = el("button", "Sil");
       sil.onclick = async () => {
-        if(!confirm("Yorum silinsin mi?")) return;
+        if(!await silSor("Yorum silinsin mi?")) return;
         const r = await db.from("yorumlar").delete().eq("id", y.id);
         if(r.error) alert("Silinemedi: " + r.error.message);
         yorumlariYukle();
@@ -966,7 +982,10 @@ function altSatirEkle(k = {}){
   ad.placeholder = "İsim (VidMoly)"; ad.value = k.ad || "";
   link.placeholder = "Link ya da iframe kodu"; link.value = k.link || "";
   sil.type = "button"; sil.setAttribute("aria-label", "Alternatifi sil");
-  sil.onclick = () => satir.remove();
+  sil.onclick = async () => {
+    if((ad.value.trim() || link.value.trim()) && !await silSor("Bu alternatif kaynak silinsin mi?")) return;
+    satir.remove();
+  };
   satir.append(ad, link, sil);
   $("altSatirlar").append(satir);
 }
@@ -1113,10 +1132,11 @@ function kisiFormAc(kayit, tur, eskiAd){
 }
 $("kisiDuzenle").onclick = () => kisiFormAc(acikKisi, acikKisi.tur, acikKisi.ad);
 $("kisiSil").onclick = async () => {
-  if(!confirm(acikKisi.ad + " silinsin mi? (Filmlerdeki adı kalır.)")) return;
-  const { error } = await db.from("kisiler").delete().eq("id", acikKisi.id);
+  const kisi = acikKisi;
+  if(!await silSor(kisi.ad + " silinsin mi? (Filmlerdeki adı kalır.)")) return;
+  const { error } = await db.from("kisiler").delete().eq("id", kisi.id);
   if(error){ alert("Silinemedi: " + error.message); return; }
-  location.hash = acikKisi.tur === "oyuncu" ? "oyuncular" : "yonetmenler";
+  location.hash = kisi.tur === "oyuncu" ? "oyuncular" : "yonetmenler";
   await yukle();
 };
 $("kisiFormu").onsubmit = async e => {
@@ -1276,12 +1296,23 @@ $("filmFormu").onsubmit = async e => {
 };
 
 $("silBtn").onclick = async () => {
-  if(!secili || !confirm('"' + secili.ad + '" silinsin mi?')) return;
-  const { data, error } = await db.from("filmler").delete().eq("id", secili.id).select();
+  const film = secili;
+  if(!film || !await silSor('"' + film.ad + '" filmi silinsin mi? Bu işlem geri alınamaz.')) return;
+  const { data, error } = await db.from("filmler").delete().eq("id", film.id).select();
   if(error || !data.length){ alert("Silinemedi: " + (error ? error.message : "yetki yok")); return; }
   history.replaceState(null, "", location.pathname);
   await yukle();
 };
+
+function silSor(mesaj){
+  const pencere = $("silOnay");
+  $("silMesaj").textContent = mesaj;
+  pencere.returnValue = "";
+  pencere.showModal();
+  return new Promise(bitti => pencere.addEventListener("close", () => bitti(pencere.returnValue === "sil"), { once:true }));
+}
+$("silEvet").onclick = () => $("silOnay").close("sil");
+$("silHayir").onclick = () => $("silOnay").close();
 
 oturumKontrol().then(yukle);
 </script>
