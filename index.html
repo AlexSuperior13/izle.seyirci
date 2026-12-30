@@ -75,6 +75,35 @@ header nav #yilBtn.aktif{border-bottom-color:#fff;font-weight:700}
 .kunyeSag .oyuncuSerit{gap:12px;padding:12px 0}
 .kunyeSag .oyuncuSerit a{flex:0 0 92px;font-weight:700;font-size:13px;overflow-wrap:anywhere}
 .kunyeSag .yuvarlak{width:92px;height:92px;border-radius:10px}
+.afisSutun #adminSatiri{margin:0;gap:10px}
+.afisSutun #adminSatiri[hidden]{display:none}
+.afisSutun #adminSatiri button{flex:1;padding:11px}
+.ara-satir{margin:12px 0}
+#sinemaBtn{background:var(--kutu);border:1px solid var(--cizgi);font-weight:700;padding:10px 18px}
+#sinemaBtn[aria-pressed="true"]{background:var(--vurgu);border-color:var(--vurgu);color:#fff}
+body.sinema{overflow-x:clip}
+body.sinema .sahne{width:calc(100vw - var(--kaydirma,0px));margin-left:calc(50% - (100vw - var(--kaydirma,0px)) / 2);background:#000}
+body.sinema .sahne .cerceve{aspect-ratio:auto;height:min(calc((100vw - var(--kaydirma,0px)) * 9 / 16),90vh);border-radius:0}
+body.sinema .sahne .kapak,body.sinema .sahne .kapak::before{border-radius:0}
+.ikiDugme{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ikiDugme button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 6px;border-radius:10px}
+.ikiDugme span{font-size:26px;line-height:1;height:28px}
+.yanBas{display:flex;align-items:center;gap:10px;font-size:16px;margin:24px 0 10px}
+.alevCizgi{width:24px;height:24px;fill:none;stroke:var(--soluk);stroke-width:1.6}
+.puanPanel{background:var(--kutu);border-radius:12px}
+#sitePuan i svg{width:56px;height:56px;fill:#ef4444}
+#sitePuan i .ic-alev{fill:var(--kutu)}
+#sitePuan b span{color:var(--soluk);font-weight:400}
+#yildizlar.puanPanel{flex-wrap:nowrap;justify-content:space-between;padding:12px 10px}
+#yildizlar.puanPanel button{flex:1;padding:0;min-width:0;line-height:0}
+#yildizlar.puanPanel svg{width:100%;max-width:24px;height:24px;fill:var(--yildiz)}
+#yildizlar.puanPanel button.dolu svg,#yildizlar.puanPanel:hover button svg{fill:#ef4444}
+#yildizlar.puanPanel button:hover~button svg{fill:var(--yildiz)}
+.paylasSatiri{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px}
+.paylasSatiri a{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0 8px;border-radius:10px;background:var(--kutu);color:var(--metin);text-decoration:none;font-size:11px}
+.paylasSatiri a:hover{background:var(--buton)}
+.paylasSatiri svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.paylasSatiri b{font-size:20px;line-height:22px}
 .seriBaslik{grid-column:1/-1;margin:10px 0 0;padding:6px 10px;border-left:4px solid var(--vurgu);background:var(--baslikKutu);font-size:1rem}
 button{background:var(--buton);color:var(--butonMetin);border:0;border-radius:8px;padding:9px 16px;cursor:pointer;font:inherit}
 header button{background:var(--koyu)}
@@ -261,6 +290,7 @@ button.aktif,button.sil,.slayt,.ok,.kapak,.rozet,.yanListe .im{color:#fff}
   <div id="yilMenu" hidden></div>
   </div>
 </header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="alev" viewBox="0 0 24 24"><path d="M12 2c1 4 7 7 7 13a7 7 0 0 1-14 0c0-3 1.5-4.500 3-6 0 2 1 3 2 3 1.500-3-.5-6 2-10z"/></symbol></svg>
 <main>
   <section id="detayAlani" hidden>
     <div class="yol"><a href="#">Anasayfa</a> › <a href="#">Tüm Filmler</a> › <b id="yolAd"></b></div>
@@ -271,32 +301,26 @@ button.aktif,button.sil,.slayt,.ok,.kapak,.rozet,.yanListe .im{color:#fff}
       <div class="cerceve" id="oynatici" style="width:100%"></div>
       <button class="kapak" id="kapak" aria-label="Oynat"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="oynatRenk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd36b"/><stop offset=".5" stop-color="#ff6a2b"/><stop offset="1" stop-color="#c2334d"/></linearGradient></defs><path d="M24 12 88 50 24 88Z" fill="url(#oynatRenk)" stroke="url(#oynatRenk)" stroke-width="12" stroke-linejoin="round"/></svg></button>
     </div>
-    <div class="satir ara-satir">
-      <div class="satir" style="margin:0 0 0 auto">
-        <a id="pX" target="_blank" rel="noopener">X</a>
-        <a id="pWa" target="_blank" rel="noopener">WhatsApp</a>
-        <a id="pTg" target="_blank" rel="noopener">Telegram</a>
-        <button id="paylasBtn">Bağlantıyı kopyala</button>
-      </div>
-    </div>
+    <div class="ara-satir"><button type="button" id="sinemaBtn" aria-pressed="false">⛶ Sinema Modu</button></div>
     <div class="duzen">
     <div>
     <div class="bilgiUst"><h2 id="baslik"></h2></div>
     <div class="kutu kunye">
-      <div class="afisSutun"><div class="afis" id="afis"></div></div>
+      <div class="afisSutun"><div class="afis" id="afis"></div>
+        <div class="satir" id="adminSatiri" hidden>
+          <button id="duzenleBtn">Düzenle</button>
+          <button id="silBtn" class="sil">Sil</button>
+        </div>
+      </div>
       <div class="kunyeSag">
         <p id="ozet"></p>
         <div class="puanSatiri">
-          <div class="puanKutu"><span class="puanIm" aria-hidden="true">★</span><div><small>Site Puanı</small><b id="ustPuan"></b> <small id="ustOy"></small></div></div>
+          <div class="puanKutu"><span class="puanIm" aria-hidden="true">★</span><div><small>Seyirci Puanı</small><b id="ustPuan"></b> <small id="ustOy"></small></div></div>
           <button id="fragmanBtn"><span class="fragResim" id="fragResim" aria-hidden="true">▶</span><span id="fragYazi">Fragman</span></button>
           <button id="begenBtn"></button>
         </div>
         <dl id="bilgiTablo"></dl>
         <div class="oyuncuSerit" id="oyuncuSerit"></div>
-        <div class="satir" id="adminSatiri" hidden>
-          <button id="duzenleBtn">Düzenle</button>
-          <button id="silBtn" class="sil">Sil</button>
-        </div>
       </div>
     </div>
     <div id="benzerAlani">
@@ -317,11 +341,19 @@ button.aktif,button.sil,.slayt,.ok,.kapak,.rozet,.yanListe .im{color:#fff}
         </div>
     </div>
     <aside>
-      <button id="izledimBtn" class="genis"></button>
-      <button id="listeBtn" class="genis"></button>
-      <button id="yanPaylas" class="genis">↪ Paylaş</button>
-      <div class="yanKutu"><h3>Site Puanı</h3><div id="sitePuan"></div></div>
-      <div class="yanKutu"><h3>Puan Ver</h3><div id="yildizlar"></div></div>
+      <div class="ikiDugme"><button id="izledimBtn"></button><button id="listeBtn"></button></div>
+      <h3 class="yanBas"><svg class="alevCizgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#alev"/></svg>Seyirci Puanı</h3>
+      <div class="puanPanel" id="sitePuan"></div>
+      <h3 class="yanBas"><svg class="alevCizgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#alev"/></svg>Puan Ver</h3>
+      <div class="puanPanel" id="yildizlar"></div>
+      <h3 class="yanBas"><svg class="alevCizgi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M9 11l6-4M9 13l6 4"/></svg>Paylaş</h3>
+      <div class="paylasSatiri">
+        <a id="pWa" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg>WhatsApp</a>
+        <a id="pX" target="_blank" rel="noopener"><b aria-hidden="true">𝕏</b>Twitter</a>
+        <a id="pTg" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4 3 11l6 2 2 6 3-4 4 3z"/></svg>Telegram</a>
+        <a id="pPin" target="_blank" rel="noopener"><b aria-hidden="true">P</b>Pinterest</a>
+      </div>
+      <button id="paylasBtn" class="genis">Bağlantıyı kopyala</button>
       <div class="yanKutu"><h3>Türlerine Göre Filmler</h3><nav class="yanListe turListe"></nav></div>
       <div class="yanKutu"><h3>Dillere Göre Filmler</h3><nav class="yanListe dilListe"></nav></div>
       <div class="yanKutu"><h3>Özel Kategoriler</h3><nav class="yanListe" id="yilListesi"></nav></div>
@@ -356,7 +388,7 @@ button.aktif,button.sil,.slayt,.ok,.kapak,.rozet,.yanListe .im{color:#fff}
         <select name="tarz" aria-label="Film tarzı"></select>
         <select name="tur" aria-label="Film türü"></select>
         <select name="yil" aria-label="Film yılı"></select>
-        <select name="puan" aria-label="Site puanı"></select>
+        <select name="puan" aria-label="Seyirci puanı"></select>
         <select name="kalite" aria-label="Film kalitesi"></select>
         <div class="dugmeler"><button class="ana">Filmleri Getir</button><button type="button" id="robotSifirla">Sıfırla</button></div>
       </form>
@@ -578,23 +610,35 @@ function tepkiCiz(f){
   const benim = uye && bunun.find(x => x.user_id === uye.id);
   const goster = benim ? benim.puan : 0;
   $("yildizlar").replaceChildren(...Array.from({ length:10 }, (_, i) => {
-    const d = el("button", "★", i < goster ? "dolu" : "");
+    const d = el("button", null, i < goster ? "dolu" : "");
+    d.type = "button";
+    d.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#alev"/></svg>';
+    d.setAttribute("aria-label", (i + 1) + " puan ver");
     d.title = (i + 1) + " puan ver";
     d.onclick = () => tepki(() => db.from("puanlar").upsert({ film_id:f.id, user_id:uye.id, puan:i + 1 }));
     return d;
   }));
   const yazi = el("div");
-  yazi.append(el("b", bunun.length ? ort.toFixed(1) + " / 10" : "- / 10"), el("small", bunun.length + " oy"));
-  $("sitePuan").replaceChildren(el("i", "★"), yazi);
+  const deger = el("b", bunun.length ? ort.toFixed(1) : "-");
+  deger.append(el("span", " / 10"));
+  yazi.append(deger, el("small", bunun.length + " oy"));
+  const ikon = el("i");
+  ikon.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#alev"/><path class="ic-alev" d="M12 11c.5 2 3 3 3 5.500a3 3 0 0 1-6 0c0-2 2-3 3-5.500z"/></svg>';
+  $("sitePuan").replaceChildren(ikon, yazi);
   $("ustPuan").textContent = bunun.length ? ort.toFixed(1) : "-";
   $("ustOy").textContent = "(" + bunun.length + " oy)";
   const begendi = benimMi(begeniler, f), listede = benimMi(liste, f), izledi = benimMi(izlenen, f);
   $("begenBtn").textContent = (begendi ? "♥ Beğendin " : "♡ Beğen ") + begeniler.filter(x => x.film_id === f.id).length;
   $("begenBtn").className = begendi ? "aktif" : "";
-  $("listeBtn").textContent = listede ? "✓ Listemde" : "+ Listeye ekle";
-  $("listeBtn").className = listede ? "genis aktif" : "genis";
-  $("izledimBtn").textContent = izledi ? "✓ İzledin" : "👁 İzledim olarak işaretle";
-  $("izledimBtn").className = izledi ? "genis aktif" : "genis";
+  const kare = (dugme, secili_, ikon, yazisi) => {
+    dugme.replaceChildren(el("span", ikon), el("b", yazisi));
+    dugme.className = secili_ ? "aktif" : "";
+    dugme.setAttribute("aria-pressed", String(!!secili_));
+  };
+  kare($("izledimBtn"), izledi, izledi ? "✓" : "👁", izledi ? "İzledin" : "İzlemedin");
+  kare($("listeBtn"), listede, listede ? "✓" : "+", listede ? "Takipte" : "Takip Et");
+  $("izledimBtn").title = "İzledim olarak işaretle";
+  $("listeBtn").title = "İzleme listeme ekle";
   $("begenBtn").onclick = () => tepki(() => degistir("begeniler", f.id, begendi));
   $("listeBtn").onclick = () => tepki(() => degistir("listem", f.id, listede));
   $("izledimBtn").onclick = () => tepki(() => degistir("izlediklerim", f.id, izledi));
@@ -734,7 +778,7 @@ function robotCiz(secim){
   doldur("tarz", "Film Tarzı", ["dublaj","altyazi","yerli","yabanci"].map(k => [k, OZEL[k].ad]));
   doldur("tur", "Film Türü", [...new Set([...SECENEK.tur, ...filmler.flatMap(turleri)])].sort((a, b) => a.localeCompare(b, "tr")).map(t => [t, t]));
   doldur("yil", "Film Yılı", yillar().map(y => [String(y), String(y)]));
-  doldur("puan", "Site Puanı", [9,8,7,6,5].map(p => [String(p), p + " ve üzeri"]));
+  doldur("puan", "Seyirci Puanı", [9,8,7,6,5].map(p => [String(p), p + " ve üzeri"]));
   doldur("kalite", "Film Kalitesi", SECENEK.kalite.map(k => [k, k]));
 }
 function filtreCiz(){
@@ -856,6 +900,7 @@ function detayCiz(f){
   $("pX").href = "https://twitter.com/intent/tweet?url=" + u + "&text=" + t;
   $("pWa").href = "https://wa.me/?text=" + t + "%20" + u;
   $("pTg").href = "https://t.me/share/url?url=" + u + "&text=" + t;
+  $("pPin").href = "https://pinterest.com/pin/create/button/?url=" + u + "&description=" + t + "&media=" + encodeURIComponent(temizle(f.poster));
   tepkiCiz(f);
 }
 
@@ -923,6 +968,7 @@ function ciz(){
   document.querySelectorAll("[data-bolum]").forEach(x => x.classList.toggle("aktif", x.dataset.bolum === (suz?.alan === "yil" ? "yil" : bolum)));
 
   $("detayAlani").hidden = !secili;
+  if(!secili) sinemaModu(false);
   $("adminSatiri").hidden = !admin;
   if(secili){
     const f = secili, anahtar = JSON.stringify({ ...f, izlenme:0 });
@@ -1256,16 +1302,25 @@ $("kisiFormu").onsubmit = async e => {
 };
 document.querySelectorAll("[data-kapat]").forEach(b => b.onclick = () => b.closest("dialog").close());
 $("ara").oninput = () => { if(location.hash) history.replaceState(null, "", location.pathname); ciz(); };
-$("yanPaylas").onclick = async () => {
-  if(navigator.share){ try{ await navigator.share({ title:secili.ad, url:location.href }); }catch(e){} }
-  else $("paylasBtn").click();
-};
 $("paylasBtn").onclick = async e => {
   try{ await navigator.clipboard.writeText(location.href); e.target.textContent = "Kopyalandı"; }
   catch(err){ prompt("Bağlantı:", location.href); }
   setTimeout(() => e.target.textContent = "Bağlantıyı kopyala", 2000);
 };
 $("kapak").onclick = () => sec(0);
+function sinemaModu(acik){
+  document.documentElement.style.setProperty("--kaydirma", (innerWidth - document.documentElement.clientWidth) + "px");
+  document.body.classList.toggle("sinema", acik);
+  $("sinemaBtn").textContent = acik ? "✕ Sinema Modundan Çık" : "⛶ Sinema Modu";
+  $("sinemaBtn").setAttribute("aria-pressed", String(acik));
+}
+$("sinemaBtn").onclick = () => {
+  const acik = !document.body.classList.contains("sinema");
+  sinemaModu(acik);
+  if(acik) $("oynatici").scrollIntoView({ behavior:"smooth", block:"center" });
+};
+addEventListener("resize", () => { if(document.body.classList.contains("sinema")) sinemaModu(true); });
+addEventListener("keydown", e => { if(e.key === "Escape" && !document.querySelector("dialog[open]") && document.body.classList.contains("sinema")) sinemaModu(false); });
 $("altEkle").onclick = () => altSatirEkle();
 function temaYaz(){
   const acik = document.documentElement.dataset.tema === "acik";
