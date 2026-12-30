@@ -359,10 +359,6 @@ button.aktif,button.sil,.slayt,.ok,.kapak,.rozet,.yanListe .im{color:#fff}
       <div class="yanKutu"><h3>Özel Kategoriler</h3><nav class="yanListe" id="yilListesi"></nav></div>
     </aside>
     </div>
-    <div id="ilgiAlani">
-      <h2 class="bolumBaslik">İlginizi Çekebilir</h2>
-      <div class="izgara" id="ilgi"></div>
-    </div>
   </section>
   <div id="vitrinAlani" hidden aria-label="Öne çıkan filmler">
     <div id="vitrin"></div>
@@ -839,12 +835,8 @@ function filmKarti(f){
 function onerCiz(f){
   const diger = filmler.filter(x => x.id !== f.id), t = turleri(f);
   const benzer = diger.filter(x => turleri(x).some(y => t.includes(y))).slice(0, 4);
-  let ilgi = diger.filter(x => !benzer.includes(x)).sort((a, b) => ortalama(b) - ortalama(a) || (b.izlenme || 0) - (a.izlenme || 0));
-  if(!ilgi.length) ilgi = diger;
   $("benzer").replaceChildren(...benzer.map(filmKarti));
-  $("ilgi").replaceChildren(...ilgi.slice(0, 6).map(filmKarti));
   $("benzerAlani").hidden = !benzer.length;
-  $("ilgiAlani").hidden = !ilgi.length;
 }
 
 async function izlenmeSay(f){
