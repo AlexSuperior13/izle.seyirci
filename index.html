@@ -36,6 +36,18 @@ header nav #yilBtn.aktif{border-bottom-color:#fff;font-weight:700}
 #yilMenu a{color:var(--metin);text-decoration:none;text-align:center;padding:7px 0;border:1px solid var(--cizgi);border-radius:6px}
 #yilMenu a:hover,#yilMenu a.aktif{background:var(--vurgu);border-color:var(--vurgu);color:#fff}
 #yilMenu p{grid-column:1/-1;margin:0;color:var(--soluk)}
+.robot{display:grid;gap:8px;padding:12px}
+.robot p{margin:0;font-size:13px;color:var(--soluk)}
+.robot select{width:100%;padding:9px 10px;border-radius:6px;border:1px solid var(--cizgi);background:var(--buton);color:var(--metin);font:inherit;font-size:14px}
+.robot .dugmeler{display:flex;gap:8px}
+.robot .dugmeler button{flex:1;white-space:nowrap;padding:10px 6px}
+.robot .dugmeler button.ana{flex:1.4;background:var(--vurgu);color:#fff}
+.ikiSutun{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:8px}
+.ikiSutun a{color:var(--metin);text-decoration:none;font-size:13.5px;padding:7px 8px;border-radius:6px}
+.ikiSutun a:hover,.ikiSutun a.aktif{background:var(--buton)}
+.yilIzgara{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:12px}
+.yilIzgara a{color:var(--metin);text-decoration:none;text-align:center;font-size:13.5px;font-weight:700;padding:8px 0;border-radius:6px;background:var(--buton)}
+.yilIzgara a:hover,.yilIzgara a.aktif{background:var(--vurgu);color:#fff}
 .seriBaslik{grid-column:1/-1;margin:10px 0 0;padding:6px 10px;border-left:4px solid var(--vurgu);background:var(--baslikKutu);font-size:1rem}
 button{background:var(--buton);color:var(--butonMetin);border:0;border-radius:8px;padding:9px 16px;cursor:pointer;font:inherit}
 header button{background:var(--koyu)}
@@ -307,7 +319,20 @@ button.aktif,button.sil,.slayt,.ok,.kapak,.rozet,.yanListe .im{color:#fff}
   </div>
   <aside id="anaYan" hidden>
     <div class="yanKutu"><h3>🎧 Dillere Göre Filmler</h3><nav class="yanListe dilListe"></nav></div>
+    <div class="yanKutu"><h3>🤖 Film Robotu</h3>
+      <form class="robot" id="robot">
+        <p>Seçeneklerin hepsini seçmen gerekmez.</p>
+        <select name="tarz" aria-label="Film tarzı"></select>
+        <select name="tur" aria-label="Film türü"></select>
+        <select name="yil" aria-label="Film yılı"></select>
+        <select name="puan" aria-label="Site puanı"></select>
+        <select name="kalite" aria-label="Film kalitesi"></select>
+        <div class="dugmeler"><button class="ana">Filmleri Getir</button><button type="button" id="robotSifirla">Sıfırla</button></div>
+      </form>
+    </div>
     <div class="yanKutu"><h3>Türlerine Göre Filmler</h3><nav class="yanListe turListe"></nav></div>
+    <div class="yanKutu"><h3>Filtreler</h3><nav class="ikiSutun" id="filtreListe"></nav></div>
+    <div class="yanKutu"><h3>Film Yılları</h3><nav class="yilIzgara" id="yilIzgara"></nav></div>
   </aside>
   </div>
 </main>
@@ -614,6 +639,61 @@ $("yilBtn").onclick = () => $("yilMenu").hidden ? yilAc() : yilKapat();
 document.addEventListener("click", e => { if(!e.target.closest("#yilBtn,#yilMenu")) yilKapat(); });
 document.addEventListener("keydown", e => { if(e.key === "Escape") yilKapat(); });
 
+const kucuk = x => String(x || "").toLocaleLowerCase("tr");
+const yerliMi = f => kucuk(f.ulke).includes("türk") || /turk|turkey/i.test(f.ulke || "") || turleri(f).includes("Yerli");
+const OZEL = {
+  dublaj:{ ad:"Türkçe Dublaj", suz:f => dilUyar(f, "dublaj") },
+  altyazi:{ ad:"Türkçe Altyazılı", suz:f => dilUyar(f, "altyazi") },
+  yabanci:{ ad:"Yabancı Filmler", suz:f => !!f.ulke && !yerliMi(f) },
+  yerli:{ ad:"Yerli Filmler", suz:yerliMi },
+  fullhd:{ ad:"1080p Filmler", suz:f => f.kalite === "Full HD" },
+  "4k":{ ad:"4K Filmler", suz:f => f.kalite === "4K" },
+  puan7:{ ad:"Puanı 7+", suz:f => ortalama(f) >= 7 }
+};
+const robotUyar = (f, s) => (!s.tarz || !!OZEL[s.tarz]?.suz(f)) && (!s.tur || turleri(f).includes(s.tur)) &&
+  (!s.yil || String(f.yil) === s.yil) && (!s.puan || ortalama(f) >= Number(s.puan)) && (!s.kalite || f.kalite === s.kalite);
+const yillar = () => {
+  const son = new Date().getFullYear(), hepsi = new Set(filmler.map(f => f.yil).filter(Boolean));
+  for(let y = 2011; y <= son; y++) hepsi.add(y);
+  return [...hepsi].sort((a, b) => b - a);
+};
+function robotCiz(secim){
+  const form = $("robot");
+  const doldur = (ad, baslik, liste) => {
+    const kutu = form.elements[ad], eski = secim ? secim[ad] || "" : kutu.value;
+    kutu.replaceChildren(...[["", baslik], ...liste].map(([deger, yazi]) => { const o = el("option", yazi); o.value = deger; return o; }));
+    kutu.value = eski;
+    if(kutu.selectedIndex < 0) kutu.value = "";
+  };
+  doldur("tarz", "Film Tarzı", ["dublaj","altyazi","yerli","yabanci"].map(k => [k, OZEL[k].ad]));
+  doldur("tur", "Film Türü", [...new Set([...SECENEK.tur, ...filmler.flatMap(turleri)])].sort((a, b) => a.localeCompare(b, "tr")).map(t => [t, t]));
+  doldur("yil", "Film Yılı", yillar().map(y => [String(y), String(y)]));
+  doldur("puan", "Site Puanı", [9,8,7,6,5].map(p => [String(p), p + " ve üzeri"]));
+  doldur("kalite", "Film Kalitesi", SECENEK.kalite.map(k => [k, k]));
+}
+function filtreCiz(){
+  const bag = (yazi, hash) => {
+    const a = el("a", yazi); a.href = "#" + hash;
+    a.classList.toggle("aktif", location.hash === "#" + hash);
+    a.onclick = () => { $("ara").value = ""; };
+    return a;
+  };
+  const son = new Date().getFullYear();
+  $("filtreListe").replaceChildren(
+    ...["dublaj","altyazi","yabanci","yerli","fullhd","4k"].map(k => bag(OZEL[k].ad, "oz-" + k)),
+    ...Array.from({ length:son - 2019 }, (_, i) => bag(son - i + " Filmleri", "yil-" + (son - i))),
+    bag("Puanı 7+", "oz-puan7"));
+  $("yilIzgara").replaceChildren(...yillar().map(y => bag(String(y), "yil-" + y)));
+}
+$("robot").onsubmit = e => {
+  e.preventDefault();
+  const secim = Object.fromEntries([...new FormData(e.target)].filter(([, v]) => v));
+  $("ara").value = "";
+  const hedef = "#robot-" + encodeURIComponent(JSON.stringify(secim));
+  if(location.hash === hedef){ scrollTo(0,0); ciz(); } else location.hash = hedef;
+};
+$("robotSifirla").onclick = () => { $("robot").reset(); $("ara").value = ""; if(location.hash.startsWith("#robot-")) location.hash = ""; };
+
 const filmeGit = f => { $("ara").value = ""; location.hash = "film-" + f.id; scrollTo(0,0); };
 
 function filmKarti(f){
@@ -762,8 +842,10 @@ function ciz(){
   const filmNo = hash.match(/^film-(\d+)$/);
   secili = filmNo ? filmler.find(f => String(f.id) === filmNo[1]) || null : null;
   let kisi = "", suz = null;
-  const sm = hash.match(/^(tur|yil|dil)-(.+)$/);
+  const sm = hash.match(/^(tur|yil|dil|oz|robot)-(.+)$/);
   if(sm){ try{ suz = { alan:sm[1], deger:decodeURIComponent(sm[2]) }; }catch(e){} }
+  let secim = null;
+  if(suz?.alan === "robot"){ try{ secim = JSON.parse(suz.deger) || {}; }catch(e){ secim = {}; } }
   if(hash.startsWith("kisi-")){ try{ kisi = decodeURIComponent(hash.slice(5)); }catch(e){} }
   bolum = ["oyuncular","yonetmenler","listem","olmeden","seri"].includes(hash) ? hash : "filmler";
   document.querySelectorAll("[data-bolum]").forEach(x => x.classList.toggle("aktif", x.dataset.bolum === (suz?.alan === "yil" ? "yil" : bolum)));
@@ -786,7 +868,7 @@ function ciz(){
   $("anaDuzen").classList.toggle("duzen", yanli);
   $("anaSekmeler").hidden = !anasayfa;
   if(anasayfa) sekmeCiz();
-  if(yanli) yanCiz();
+  if(yanli){ yanCiz(); robotCiz(secim); filtreCiz(); }
   vitrinCiz(anasayfa);
   let kartlar;
   const tur = bolum === "oyuncular" ? "oyuncu" : "yonetmen";
@@ -799,7 +881,7 @@ function ciz(){
       .filter(f => bolum !== "listem" || (uye && liste.some(x => x.film_id === f.id && x.user_id === uye.id)))
       .filter(f => [f.ad, f.yonetmen, f.seri, ...(f.oyuncular || [])].some(x => uyar(x || "")))
       .filter(f => !kisi || f.yonetmen === kisi || (f.oyuncular || []).includes(kisi))
-      .filter(f => !suz || (suz.alan === "yil" ? String(f.yil) === suz.deger : suz.alan === "dil" ? dilUyar(f, suz.deger) : turleri(f).includes(suz.deger)))
+      .filter(f => !suz || (suz.alan === "robot" ? robotUyar(f, secim) : suz.alan === "oz" ? !!OZEL[suz.deger]?.suz(f) : suz.alan === "yil" ? String(f.yil) === suz.deger : suz.alan === "dil" ? dilUyar(f, suz.deger) : turleri(f).includes(suz.deger)))
       .filter(f => !anasayfa || SEKMELER[sekme].suz(f))
       .sort((a, b) => (anasayfa && SEKMELER[sekme].sira ? SEKMELER[sekme].sira(b) - SEKMELER[sekme].sira(a) : 0) || yenidenEskiye(a, b));
     if(bolum === "seri"){
@@ -842,10 +924,10 @@ function ciz(){
   acikKisi = kisi ? kisiler.find(k => k.ad === kisi) || null : null;
   $("kisiSatiri").hidden = !(admin && acikKisi);
   $("liste").replaceChildren(...kartlar);
-  $("listeBaslik").textContent = suz ? (suz.alan === "dil" ? DILLER[suz.deger]?.ad || suz.deger : suz.deger) + " Filmleri" : kisi ? kisi + " filmleri" :
+  $("listeBaslik").textContent = secim ? "Film Robotu: " + $("liste").querySelectorAll(".filmKart").length + " film" : suz?.alan === "oz" ? OZEL[suz.deger]?.ad || "Filmler" : suz ? (suz.alan === "dil" ? DILLER[suz.deger]?.ad || suz.deger : suz.deger) + " Filmleri" : kisi ? kisi + " filmleri" :
     bolum === "listem" ? "İzleme Listem" : bolum === "olmeden" ? "Ölmeden İzle" : bolum === "seri" ? "Seri Filmler" : bolum === "oyuncular" ? "Oyuncular" : bolum === "yonetmenler" ? "Yönetmenler" : "Filmler";
   $("listeBaslik").hidden = !!secili || anasayfa;
-  $("durum").textContent = bos || (anasayfa && !filmler.some(SEKMELER[sekme].suz)) ? "Burada henüz bir şey yok." : "";
+  $("durum").textContent = bos || (anasayfa && !filmler.some(SEKMELER[sekme].suz)) ? (secim ? "Bu seçimlere uyan film yok. Seçeneklerden birkaçını kaldırıp tekrar dene." : "Burada henüz bir şey yok.") : "";
   yilKapat();
 }
 
@@ -1015,7 +1097,7 @@ function formAc(film){
   $("filmPenceresi").scrollTop = 0;
 }
 
-window.onhashchange = () => { if(/^#((tur|yil|dil)-|olmeden$|seri$)/.test(location.hash)) scrollTo(0,0); ciz(); };
+window.onhashchange = () => { if(/^#((tur|yil|dil|oz|robot)-|olmeden$|seri$)/.test(location.hash)) scrollTo(0,0); ciz(); };
 
 function kisiFormAc(kayit, tur, eskiAd){
   const form = $("kisiFormu");
