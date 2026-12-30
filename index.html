@@ -48,6 +48,14 @@ header nav #yilBtn.aktif{border-bottom-color:#fff;font-weight:700}
 .yilIzgara{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:12px}
 .yilIzgara a{color:var(--metin);text-decoration:none;text-align:center;font-size:13.5px;font-weight:700;padding:8px 0;border-radius:6px;background:var(--buton)}
 .yilIzgara a:hover,.yilIzgara a.aktif{background:var(--vurgu);color:#fff}
+.izleBaslik{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:10px 0 12px}
+.izleBaslik h1{font-size:clamp(22px,3.4vw,32px);margin:0;line-height:1.2;overflow-wrap:anywhere}
+.izleBaslik span{color:var(--soluk);font-size:clamp(15px,2vw,19px)}
+.dilRozet{display:inline-block;background:var(--kutu);border:1px solid var(--cizgi);border-radius:10px;padding:8px 14px;font-weight:700;font-size:14px;margin-bottom:10px}
+.dilRozet[hidden],.kaynakCubugu[hidden]{display:none}
+.kaynakCubugu{background:var(--kutu);border-radius:12px;padding:6px;margin-bottom:12px}
+#sekmeler{display:flex;flex-wrap:wrap;gap:6px}
+.bilgiUst #baslik{font-size:19px;margin:0;line-height:1.3}
 .seriBaslik{grid-column:1/-1;margin:10px 0 0;padding:6px 10px;border-left:4px solid var(--vurgu);background:var(--baslikKutu);font-size:1rem}
 button{background:var(--buton);color:var(--butonMetin);border:0;border-radius:8px;padding:9px 16px;cursor:pointer;font:inherit}
 header button{background:var(--koyu)}
@@ -243,13 +251,15 @@ button.aktif,button.sil,.slayt,.ok,.kapak,.rozet,.yanListe .im{color:#fff}
 <main>
   <section id="detayAlani" hidden>
     <div class="yol"><a href="#">Anasayfa</a> › <a href="#">Tüm Filmler</a> › <b id="yolAd"></b></div>
+    <div class="izleBaslik"><h1 id="izleAd"></h1><span id="izleAlt"></span></div>
+    <div class="dilRozet" id="dilRozet" hidden></div>
+    <div class="kaynakCubugu" id="kaynakCubugu"><div id="sekmeler" role="group" aria-label="Oynatıcı seç"></div></div>
     <div class="satir sahne">
       <div class="cerceve" id="oynatici" style="width:100%"></div>
       <button class="kapak" id="kapak" aria-label="Oynat"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="oynatRenk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd36b"/><stop offset=".5" stop-color="#ff6a2b"/><stop offset="1" stop-color="#c2334d"/></linearGradient></defs><path d="M24 12 88 50 24 88Z" fill="url(#oynatRenk)" stroke="url(#oynatRenk)" stroke-width="12" stroke-linejoin="round"/></svg></button>
     </div>
     <div class="satir ara-satir">
-      <div class="satir" id="sekmeler" style="margin:0"></div>
-      <div class="satir" style="margin:0">
+      <div class="satir" style="margin:0 0 0 auto">
         <a id="pX" target="_blank" rel="noopener">X</a>
         <a id="pWa" target="_blank" rel="noopener">WhatsApp</a>
         <a id="pTg" target="_blank" rel="noopener">Telegram</a>
@@ -264,7 +274,7 @@ button.aktif,button.sil,.slayt,.ok,.kapak,.rozet,.yanListe .im{color:#fff}
         <button id="fragmanBtn">▶ Fragman</button>
       </div>
       <div>
-        <div class="bilgiUst"><div><h1 id="baslik"></h1><div class="soluk" id="orijinal"></div></div><b id="ustPuan"></b></div>
+        <div class="bilgiUst"><div><h2 id="baslik"></h2></div><b id="ustPuan"></b></div>
         <p id="ozet"></p>
         <div id="bilgiSatirlari"></div>
         <div id="bilgiTablo"></div>
@@ -513,12 +523,24 @@ function sec(sira){
   if(plyr){ const p = plyr.play(); if(p && p.catch) p.catch(() => {}); }
 }
 
+function oynaticiAdi(link){
+  let adres;
+  try{ adres = new URL(temizle(link), location.href); }catch(e){ return "Oynatıcı"; }
+  if(/\.(mp4|webm)$/i.test(adres.pathname) && !adres.hostname.endsWith("archive.org")) return "Seyirci Player";
+  const bilinen = { "youtube.com":"YouTube", "youtu.be":"YouTube", "vimeo.com":"Vimeo", "archive.org":"Archive", "vidmoly":"VidMoly", "ok.ru":"OK.ru", "mail.ru":"Mail.ru", "dailymotion.com":"Dailymotion" };
+  const bulunan = Object.keys(bilinen).find(k => adres.hostname.includes(k));
+  if(bulunan) return bilinen[bulunan];
+  const parca = adres.hostname.replace(/^www\./, "").split(".")[0];
+  return parca ? parca[0].toUpperCase() + parca.slice(1) : "Oynatıcı";
+}
+
 function oynaticiyiKur(f){
   $("sekmeler").replaceChildren(...kaynaklar(f).map((k, i) => {
-    const d = el("button", k.ad, i === 0 ? "aktif" : "");
+    const d = el("button", k.ad === "Film" ? oynaticiAdi(k.link) : k.ad, i === 0 ? "aktif" : "");
     d.onclick = () => sec(i);
     return d;
   }));
+  $("kaynakCubugu").hidden = !kaynaklar(f).length;
   plyrKapat();
   $("oynatici").replaceChildren();
   const yt = temizle(f.film_link || f.fragman_link).match(/youtube\.com\/embed\/([\w-]{11})/);
@@ -781,9 +803,14 @@ async function tepki(islem){
 function detayCiz(f){
   $("fragmanBtn").disabled = !f.fragman_link;
   $("fragmanBtn").textContent = f.fragman_link ? "▶ Fragman" : "Fragman yok";
-  $("baslik").textContent = f.ad + (f.yil ? " (" + f.yil + ")" : "");
+  $("baslik").textContent = f.ad + " Filminin Bilgileri";
+  $("izleAd").textContent = f.ad + " izle";
+  $("izleAlt").textContent = [f.orijinal_ad, f.yil && "(" + f.yil + ")"].filter(Boolean).join(" ");
+  const dublaj = dilUyar(f, "dublaj"), altyazi = dilUyar(f, "altyazi");
+  const dil = dublaj && altyazi ? "DUAL (Türkçe Dublaj & Altyazılı)" : dublaj ? "Türkçe Dublaj" : altyazi ? "Türkçe Altyazılı" : (f.dil || "").trim();
+  $("dilRozet").hidden = !dil;
+  $("dilRozet").textContent = "🔊 " + dil;
   $("yolAd").textContent = f.ad;
-  $("orijinal").textContent = f.orijinal_ad || "";
   bilgiCiz(f);
   yanCiz();
   onerCiz(f);
