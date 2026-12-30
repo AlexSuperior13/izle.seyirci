@@ -28,6 +28,15 @@ header{background:linear-gradient(#45040c 0,#500816 48px,var(--bordo) 125px,var(
 nav{display:flex;gap:28px;padding-top:6px;padding-bottom:12px;overflow-x:auto}
 nav a{color:#fff;text-decoration:none;white-space:nowrap;padding-bottom:4px;border-bottom:3px solid transparent}
 nav a.aktif{border-color:#fff;font-weight:700}
+header nav #yilBtn{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:#fff;font:inherit;line-height:inherit;padding:0 0 4px;cursor:pointer;white-space:nowrap}
+header nav #yilBtn.aktif{border-bottom-color:#fff;font-weight:700}
+.menuSar{position:relative}
+#yilMenu{position:absolute;top:calc(100% - 4px);z-index:30;width:250px;max-height:300px;overflow-y:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:10px;background:var(--kutu);border:1px solid var(--vurgu);border-radius:8px;box-shadow:0 10px 26px #0008}
+#yilMenu[hidden]{display:none}
+#yilMenu a{color:var(--metin);text-decoration:none;text-align:center;padding:7px 0;border:1px solid var(--cizgi);border-radius:6px}
+#yilMenu a:hover,#yilMenu a.aktif{background:var(--vurgu);border-color:var(--vurgu);color:#fff}
+#yilMenu p{grid-column:1/-1;margin:0;color:var(--soluk)}
+.seriBaslik{grid-column:1/-1;margin:10px 0 0;padding:6px 10px;border-left:4px solid var(--vurgu);background:var(--baslikKutu);font-size:1rem}
 button{background:var(--buton);color:var(--butonMetin);border:0;border-radius:8px;padding:9px 16px;cursor:pointer;font:inherit}
 header button{background:var(--koyu)}
 button.ana,header button.ana{background:#fff;color:var(--bordo);font-weight:700}
@@ -196,12 +205,18 @@ button.aktif,button.sil,.slayt,.ok,.kapak,.rozet,.yanListe .im{color:#fff}
     <button id="temaBtn" type="button"></button>
     <button id="girisBtn">Giriş</button>
   </div>
-  <nav class="ic">
+  <div class="ic menuSar">
+  <nav>
     <a href="#" data-bolum="filmler">Filmler</a>
+    <button type="button" id="yilBtn" data-bolum="yil" aria-expanded="false" aria-controls="yilMenu">Yıla Göre ▾</button>
+    <a href="#olmeden" data-bolum="olmeden">Ölmeden İzle</a>
+    <a href="#seri" data-bolum="seri">Seri Filmler</a>
     <a href="#oyuncular" data-bolum="oyuncular">Oyuncular</a>
     <a href="#yonetmenler" data-bolum="yonetmenler">Yönetmenler</a>
     <a href="#listem" data-bolum="listem" id="listemLink" hidden>İzleme Listem</a>
   </nav>
+  <div id="yilMenu" hidden></div>
+  </div>
 </header>
 <main>
   <section id="detayAlani" hidden>
@@ -331,6 +346,9 @@ button.aktif,button.sil,.slayt,.ok,.kapak,.rozet,.yanListe .im{color:#fff}
         <label>Ülke <input name="ulke" list="ulkeOneri"></label>
       </div>
       <label class="onay"><input type="checkbox" name="oneri"> Tavsiye Filmler'de göster</label>
+      <label class="onay"><input type="checkbox" name="izlemeli"> Ölmeden İzle listesinde göster</label>
+      <label>Seri adı (seri filmiyse) <input name="seri" list="seriOneri" placeholder="Aynı serideki filmlere aynı adı yaz"></label>
+      <datalist id="seriOneri"></datalist>
       <label>Oyuncular (virgülle ayır) <input name="oyuncular"></label>
       <label>Kayıtlı oyunculardan ekle <input id="oyuncuSec" list="oyuncuOneri" placeholder="İsim yazmaya başla ve seç"></label>
       <datalist id="yonetmenOneri"></datalist><datalist id="ulkeOneri"></datalist><datalist id="oyuncuOneri"></datalist>
@@ -578,6 +596,24 @@ function yanCiz(){
   $("yilListesi").replaceChildren(...yillar.map(([y, n]) => bag(y + " Filmleri", "yil-" + y, n)));
 }
 
+const yilKapat = () => { $("yilMenu").hidden = true; $("yilBtn").setAttribute("aria-expanded", "false"); };
+function yilAc(){
+  const menu = $("yilMenu"), dugme = $("yilBtn");
+  const yillar = [...new Set(filmler.map(f => f.yil).filter(Boolean))].sort((a, b) => b - a);
+  menu.replaceChildren(...(yillar.length ? yillar.map(y => {
+    const a = el("a", String(y)); a.href = "#yil-" + y;
+    a.classList.toggle("aktif", location.hash === "#yil-" + y);
+    a.onclick = () => { $("ara").value = ""; yilKapat(); };
+    return a;
+  }) : [el("p", "Henüz yılı girilmiş film yok.")]));
+  menu.hidden = false; dugme.setAttribute("aria-expanded", "true");
+  const sar = menu.parentElement;
+  menu.style.left = Math.max(0, Math.min(dugme.getBoundingClientRect().left - sar.getBoundingClientRect().left, sar.clientWidth - menu.offsetWidth)) + "px";
+}
+$("yilBtn").onclick = () => $("yilMenu").hidden ? yilAc() : yilKapat();
+document.addEventListener("click", e => { if(!e.target.closest("#yilBtn,#yilMenu")) yilKapat(); });
+document.addEventListener("keydown", e => { if(e.key === "Escape") yilKapat(); });
+
 const filmeGit = f => { $("ara").value = ""; location.hash = "film-" + f.id; scrollTo(0,0); };
 
 function filmKarti(f){
@@ -729,8 +765,8 @@ function ciz(){
   const sm = hash.match(/^(tur|yil|dil)-(.+)$/);
   if(sm){ try{ suz = { alan:sm[1], deger:decodeURIComponent(sm[2]) }; }catch(e){} }
   if(hash.startsWith("kisi-")){ try{ kisi = decodeURIComponent(hash.slice(5)); }catch(e){} }
-  bolum = ["oyuncular","yonetmenler","listem"].includes(hash) ? hash : "filmler";
-  document.querySelectorAll("[data-bolum]").forEach(x => x.classList.toggle("aktif", x.dataset.bolum === bolum));
+  bolum = ["oyuncular","yonetmenler","listem","olmeden","seri"].includes(hash) ? hash : "filmler";
+  document.querySelectorAll("[data-bolum]").forEach(x => x.classList.toggle("aktif", x.dataset.bolum === (suz?.alan === "yil" ? "yil" : bolum)));
 
   $("detayAlani").hidden = !secili;
   $("adminSatiri").hidden = !admin;
@@ -754,15 +790,32 @@ function ciz(){
   vitrinCiz(anasayfa);
   let kartlar;
   const tur = bolum === "oyuncular" ? "oyuncu" : "yonetmen";
-  if(bolum === "filmler" || bolum === "listem"){
-    kartlar = filmler
+  const filmListesi = ["filmler","listem","olmeden","seri"].includes(bolum);
+  const kartYap = f => duzenlenebilir(filmKarti(f), () => formAc(f));
+  if(filmListesi){
+    const secilen = filmler
+      .filter(f => bolum !== "olmeden" || f.izlemeli)
+      .filter(f => bolum !== "seri" || (f.seri || "").trim())
       .filter(f => bolum !== "listem" || (uye && liste.some(x => x.film_id === f.id && x.user_id === uye.id)))
-      .filter(f => [f.ad, f.yonetmen, ...(f.oyuncular || [])].some(x => uyar(x || "")))
+      .filter(f => [f.ad, f.yonetmen, f.seri, ...(f.oyuncular || [])].some(x => uyar(x || "")))
       .filter(f => !kisi || f.yonetmen === kisi || (f.oyuncular || []).includes(kisi))
       .filter(f => !suz || (suz.alan === "yil" ? String(f.yil) === suz.deger : suz.alan === "dil" ? dilUyar(f, suz.deger) : turleri(f).includes(suz.deger)))
       .filter(f => !anasayfa || SEKMELER[sekme].suz(f))
-      .sort((a, b) => (anasayfa && SEKMELER[sekme].sira ? SEKMELER[sekme].sira(b) - SEKMELER[sekme].sira(a) : 0) || yenidenEskiye(a, b))
-      .map(f => duzenlenebilir(filmKarti(f), () => formAc(f)));
+      .sort((a, b) => (anasayfa && SEKMELER[sekme].sira ? SEKMELER[sekme].sira(b) - SEKMELER[sekme].sira(a) : 0) || yenidenEskiye(a, b));
+    if(bolum === "seri"){
+      const seriler = new Map();
+      secilen.forEach(f => {
+        const anahtar = f.seri.trim().toLocaleLowerCase("tr");
+        if(!seriler.has(anahtar)) seriler.set(anahtar, []);
+        seriler.get(anahtar).push(f);
+      });
+      kartlar = [...seriler.values()]
+        .sort((a, b) => a[0].seri.localeCompare(b[0].seri, "tr"))
+        .flatMap(grup => [
+          el("h3", grup[0].seri.trim() + " Serisi (" + grup.length + " film)", "seriBaslik"),
+          ...grup.sort((a, b) => (a.yil || 9999) - (b.yil || 9999) || a.id - b.id).map(kartYap)
+        ]);
+    } else kartlar = secilen.map(kartYap);
     if(secili) kartlar = [];
   } else {
     const kayitli = kisiler.filter(k => k.tur === tur);
@@ -778,17 +831,22 @@ function ciz(){
   const bos = !kartlar.length && !secili;
   if(admin && !secili && !kisi && !suz && bolum !== "listem" && (!anasayfa || sekme === "yeni")){
     const arti = el("button", null, "kart ekle");
-    arti.append(el("span","+"), el("p", bolum === "filmler" ? "Film ekle" : tur === "oyuncu" ? "Oyuncu ekle" : "Yönetmen ekle"));
-    arti.onclick = () => bolum === "filmler" ? formAc(null) : kisiFormAc(null, tur);
+    arti.append(el("span","+"), el("p", filmListesi ? "Film ekle" : tur === "oyuncu" ? "Oyuncu ekle" : "Yönetmen ekle"));
+    arti.onclick = () => {
+      if(!filmListesi) return kisiFormAc(null, tur);
+      formAc(null);
+      if(bolum === "olmeden") $("filmFormu").elements.izlemeli.checked = true;
+    };
     kartlar.unshift(arti);
   }
   acikKisi = kisi ? kisiler.find(k => k.ad === kisi) || null : null;
   $("kisiSatiri").hidden = !(admin && acikKisi);
   $("liste").replaceChildren(...kartlar);
   $("listeBaslik").textContent = suz ? (suz.alan === "dil" ? DILLER[suz.deger]?.ad || suz.deger : suz.deger) + " Filmleri" : kisi ? kisi + " filmleri" :
-    bolum === "listem" ? "İzleme Listem" : bolum === "oyuncular" ? "Oyuncular" : bolum === "yonetmenler" ? "Yönetmenler" : "Filmler";
+    bolum === "listem" ? "İzleme Listem" : bolum === "olmeden" ? "Ölmeden İzle" : bolum === "seri" ? "Seri Filmler" : bolum === "oyuncular" ? "Oyuncular" : bolum === "yonetmenler" ? "Yönetmenler" : "Filmler";
   $("listeBaslik").hidden = !!secili || anasayfa;
   $("durum").textContent = bos || (anasayfa && !filmler.some(SEKMELER[sekme].suz)) ? "Burada henüz bir şey yok." : "";
+  yilKapat();
 }
 
 async function yukle(){
@@ -869,6 +927,7 @@ function posterCiz(){
 
 function onerileriDoldur(){
   const koy = (id, degerler) => $(id).replaceChildren(...[...new Set(degerler.filter(Boolean))].sort((a, b) => a.localeCompare(b, "tr")).map(x => { const o = el("option"); o.value = x; return o; }));
+  koy("seriOneri", filmler.map(f => f.seri));
   koy("yonetmenOneri", filmler.map(f => f.yonetmen).concat(kisiler.filter(k => k.tur === "yonetmen").map(k => k.ad)));
   koy("oyuncuOneri", filmler.flatMap(f => f.oyuncular || []).concat(kisiler.filter(k => k.tur === "oyuncu").map(k => k.ad)));
   koy("ulkeOneri", ["Türkiye","ABD","İngiltere","Fransa","Almanya","İtalya","İspanya","Japonya","Güney Kore","Hindistan"].concat(filmler.map(f => f.ulke)));
@@ -943,19 +1002,20 @@ function formAc(film){
   form.dataset.id = film ? film.id : "";
   $("formBaslik").textContent = film ? "Filmi düzenle" : "Yeni film";
   $("filmHata").textContent = "";
-  if(film) for(const alan of ["ad","yil","yonetmen","ozet","tur","sure","orijinal_ad","ulke","dil","kalite","poster","film_link","fragman_link"]) form.elements[alan].value = film[alan] ?? "";
+  if(film) for(const alan of ["ad","yil","yonetmen","ozet","tur","sure","orijinal_ad","ulke","dil","kalite","seri","poster","film_link","fragman_link"]) form.elements[alan].value = film[alan] ?? "";
   if(film) form.elements.oyuncular.value = (film.oyuncular || []).join(", ");
   formNo++;
   $("filmBilgi").textContent = "";
   $("otoBilgi").textContent = "Linki yapıştırınca boş alanlar kendiliğinden doldurulur.";
   form.elements.oneri.checked = !!film?.oneri;
+  form.elements.izlemeli.checked = !!film?.izlemeli;
   $("kaydetYeni").hidden = !!film;
   onerileriDoldur(); cipleriCiz(); posterCiz();
   if(!$("filmPenceresi").open) $("filmPenceresi").showModal();
   $("filmPenceresi").scrollTop = 0;
 }
 
-window.onhashchange = () => { if(/^#(tur|yil|dil)-/.test(location.hash)) scrollTo(0,0); ciz(); };
+window.onhashchange = () => { if(/^#((tur|yil|dil)-|olmeden$|seri$)/.test(location.hash)) scrollTo(0,0); ciz(); };
 
 function kisiFormAc(kayit, tur, eskiAd){
   const form = $("kisiFormu");
@@ -1112,6 +1172,8 @@ $("filmFormu").onsubmit = async e => {
     }).filter(k => k.link)
   };
   if(filmler.some(f => "oneri" in f) || form.elements.oneri.checked) film.oneri = form.elements.oneri.checked;
+  if(filmler.some(f => "izlemeli" in f) || form.elements.izlemeli.checked) film.izlemeli = form.elements.izlemeli.checked;
+  if(filmler.some(f => "seri" in f) || v("seri")) film.seri = v("seri");
   const id = form.dataset.id;
   const sorgu = id ? db.from("filmler").update(film).eq("id", id) : db.from("filmler").insert(film);
   dugmeler.forEach(d => d.disabled = true);
@@ -1121,7 +1183,7 @@ $("filmFormu").onsubmit = async e => {
   if(yeniEkle){
     await yukle();
     formAc(null);
-    for(const alan of ["yonetmen","ulke","dil","kalite"]) form.elements[alan].value = film[alan];
+    for(const alan of ["yonetmen","ulke","dil","kalite","seri"]) form.elements[alan].value = film[alan] ?? "";
     cipleriCiz();
     $("filmBilgi").textContent = "✓ " + film.ad + " kaydedildi. Sıradaki filmi ekleyebilirsin.";
     return;
