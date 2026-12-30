@@ -488,7 +488,7 @@ function sec(sira){
   [...$("sekmeler").children].forEach((x, i) => x.classList.toggle("aktif", i === sira));
   $("kapak").hidden = true;
   oynat(k ? k.link : "");
-  if(k && k.ad !== "Fragman") izlenmeSay(secili);
+  if(k && (k.ad !== "Fragman" || kaynaklar(secili).length === 1)) izlenmeSay(secili);
   if(plyr){ const p = plyr.play(); if(p && p.catch) p.catch(() => {}); }
 }
 
@@ -551,7 +551,7 @@ function bilgiCiz(f){
   $("bilgiSatirlari").replaceChildren(...[["Tür", f.tur], ["Dil", f.dil]].filter(x => x[1]).map(x => {
     const p = el("p"); p.append(el("span", x[0] + ": ", "soluk"), x[1]); return p;
   }));
-  $("bilgiTablo").replaceChildren(...[["Süre", f.sure && f.sure + " dakika"], ["İzlenme", (f.izlenme || 0).toLocaleString("tr-TR")], ["Yıl", f.yil], ["Ülke", f.ulke]]
+  $("bilgiTablo").replaceChildren(...[["Süre", f.sure && f.sure + " dakika"], ["İzlenme", "👁 " + (f.izlenme || 0).toLocaleString("tr-TR") + " izlenme"], ["Yıl", f.yil], ["Ülke", f.ulke]]
     .map(x => { const d = el("div"); d.append(el("small", x[0]), el("b", x[1] || "-")); return d; }));
 }
 
@@ -711,7 +711,7 @@ function filmKarti(f){
   rozet(f.kalite, "au");
   rozet(dil.includes("dublaj") && dil.includes("altyaz") ? "DUAL" : dil.includes("dublaj") ? "DUBLAJ" : dil.includes("altyaz") ? "ALTYAZI" : "", "ag");
   const yazi = el("p", f.ad);
-  yazi.append(el("br"), el("small", [f.yil, f.sure && f.sure + " dk"].filter(Boolean).join(" · ")));
+  yazi.append(el("br"), el("small", [f.yil, f.sure && f.sure + " dk", "👁 " + (f.izlenme || 0).toLocaleString("tr-TR")].filter(Boolean).join(" · ")));
   ac.append(p, yazi);
   ac.onclick = () => filmeGit(f);
   const dugme = (tablo, dizi, isaret, ad) => {
