@@ -766,14 +766,14 @@ function sekmeCiz(){
 function vitrinCiz(goster){
   const secilen = [...filmler].sort((a, b) => !!b.oneri - !!a.oneri || yenidenEskiye(a, b)).slice(0, 12);
   $("vitrinAlani").hidden = !goster || !secilen.length;
-  const imza = JSON.stringify(secilen.map(f => [f.id, f.ad, f.poster, f.yil, f.dil, yorumAdedi(f), ortalama(f)]));
+  const imza = JSON.stringify(secilen.map(f => [f.id, f.ad, f.poster, f.yil, f.dil, yorumAdedi(f), f.imdb_puan]));
   if(imza === vitrinImza) return;
   vitrinImza = imza;
   $("vitrin").replaceChildren(...secilen.map(f => {
     const d = el("button", null, "slayt"); d.type = "button";
     if(f.poster){ const r = el("img"); r.src = f.poster; r.alt = ""; r.onerror = () => r.remove(); d.append(r); }
-    const alt = el("div"), puan = puanlari(f).length;
-    alt.append(el("span", [f.yil, "💬 " + yorumAdedi(f), puan ? "★ " + ortalama(f).toFixed(1) : ""].filter(Boolean).join("  ")), el("b", f.ad), el("span", f.dil || f.tur || ""));
+    const alt = el("div");
+    alt.append(el("span", [f.yil, "💬 " + yorumAdedi(f), imdbYazi(f)].filter(Boolean).join("  ")), el("b", f.ad), el("span", f.dil || f.tur || ""));
     d.append(alt);
     d.onclick = () => filmeGit(f);
     return d;
@@ -890,7 +890,7 @@ function filmKarti(f){
   } else p.append(resim);
   const rozet = (yazi, yer) => { if(yazi) p.append(el("span", yazi, "rozet " + yer)); };
   const n = yorumSayilari.filter(x => x.film_id === f.id).length, dil = String(f.dil || "").toLocaleLowerCase("tr");
-  rozet(puanlari(f).length && "★ " + ortalama(f).toFixed(1), "su");
+  rozet(imdbYazi(f), "su");
   rozet(n && "💬 " + n, "sg");
   rozet(f.kalite, "au");
   rozet(dil.includes("dublaj") && dil.includes("altyaz") ? "DUAL" : dil.includes("dublaj") ? "DUBLAJ" : dil.includes("altyaz") ? "ALTYAZI" : "", "ag");
@@ -1192,6 +1192,7 @@ function cipleriCiz(){
   });
 }
 
+const imdbYazi = f => String(f.imdb_puan || "").trim() ? "IMDb " + String(f.imdb_puan).trim() : "";
 const imdbKodu = x => (String(x || "").match(/tt\d{7,10}/) || [""])[0];
 function anahtarSor(){
   const yeni = (prompt("OMDb API anahtarını yapıştır (yalnızca bu tarayıcıda saklanır):") || "").trim();
