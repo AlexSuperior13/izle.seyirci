@@ -219,7 +219,7 @@ textarea{width:100%;background:var(--buton);color:var(--butonMetin);border:0;bor
 .cerceve .plyr{position:absolute;inset:0;width:100%;height:100%}
 .cerceve .plyr__video-wrapper{height:100%}
 /* JW Player tarzı kontrol çubuğu (yalnızca doğrudan video dosyalarında) */
-.cerceve .plyr{--plyr-video-control-color:#fff;--plyr-control-icon-size:19px;--plyr-range-track-height:4px;--plyr-range-thumb-height:13px;--plyr-video-control-background-hover:transparent;--plyr-video-range-track-background:#ffffff40;--plyr-video-progress-buffered-background:#ffffff66}
+.cerceve .plyr{--plyr-video-control-color:#fff;--plyr-control-icon-size:23px;--plyr-range-track-height:4px;--plyr-range-thumb-height:13px;--plyr-video-control-background-hover:transparent;--plyr-video-range-track-background:#ffffff40;--plyr-video-progress-buffered-background:#ffffff66}
 .cerceve .plyr--video .plyr__controls{flex-wrap:wrap;justify-content:flex-start;padding:22px 10px 6px;background:linear-gradient(transparent,#000c 45%,#000e)}
 .cerceve .plyr__controls .plyr__progress__container{order:-1;flex:0 0 100%;margin:0;padding:0 4px}
 .cerceve .plyr__controls .plyr__control{border-radius:4px}
@@ -572,6 +572,7 @@ button.aktif,button.sil,.slayt,.ok,.kapak,.rozet,.yanListe .im{color:#fff}
 </dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/plyr@3.8.5/dist/plyr.min.js"></script>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><symbol id="s-play" viewBox="0 0 24 24"><path d="M5 2l17 10L5 22z" fill="currentColor"/></symbol><symbol id="s-pause" viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z" fill="currentColor"/></symbol><symbol id="s-rewind" viewBox="0 0 24 24"><path d="M7 6h14v14h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M1 6l7-5v10z" fill="currentColor"/><text x="1" y="22" font-size="10.5" font-weight="700" font-family="Arial,sans-serif" fill="currentColor">10</text></symbol><symbol id="s-fast-forward" viewBox="0 0 24 24"><path d="M17 6H3v14h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M23 6l-7-5v10z" fill="currentColor"/><text x="11" y="22" font-size="10.5" font-weight="700" font-family="Arial,sans-serif" fill="currentColor">10</text></symbol><symbol id="s-volume" viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol><symbol id="s-muted" viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2z" fill="currentColor"/><path d="M15 9l6 6M21 9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol><symbol id="s-settings" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M10 1h4l.5 3 1.7.7 2.5-1.8 2.8 2.8-1.8 2.5.7 1.7 3 .5v4l-3 .5-.7 1.7 1.8 2.5-2.8 2.8-2.5-1.8-1.7.7-.5 3h-4l-.5-3-1.7-.7-2.5 1.8-2.8-2.8 1.8-2.5-.7-1.7-3-.5v-4l3-.5.7-1.7-1.8-2.5 2.8-2.8 2.5 1.8 1.7-.7zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></symbol><symbol id="s-pip" viewBox="0 0 24 24"><path d="M9 19H2V4h20v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 13h11v8H12z" fill="currentColor"/><path d="M5 7l6 5M11.500 8v4.500H7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol><symbol id="s-airplay" viewBox="0 0 24 24"><path d="M6 17H3V4h18v13h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 14l6 7H6z" fill="currentColor"/></symbol><symbol id="s-enter-fullscreen" viewBox="0 0 24 24"><path d="M13 3h8v8l-3-3-4 4-2-2 4-4zM11 21H3v-8l3 3 4-4 2 2-4 4z" fill="currentColor"/></symbol><symbol id="s-exit-fullscreen" viewBox="0 0 24 24"><path d="M12 4l3 3 4-4 2 2-4 4 3 3h-8zM12 20l-3-3-4 4-2-2 4-4-3-3h8z" fill="currentColor"/></symbol></svg>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const db = supabase.createClient(
@@ -601,6 +602,16 @@ function temizle(girdi){
 }
 
 let plyr = null;
+/* Plyr'ın hazır simgelerini sayfadaki kendi simgelerimizle değiştirir */
+function simgeleriDegistir(){
+  $("oynatici").querySelectorAll(".plyr use").forEach(u => {
+    const adres = u.getAttribute("href") || u.getAttribute("xlink:href") || "";
+    const ad = adres.split("#plyr-")[1];
+    if(!ad || !document.getElementById("s-" + ad)) return;
+    u.removeAttribute("xlink:href");
+    u.setAttribute("href", "#s-" + ad);
+  });
+}
 function plyrKapat(){ if(plyr){ plyr.destroy(); plyr = null; } }
 
 function oynat(adres){
@@ -615,7 +626,7 @@ function oynat(adres){
   else { o.allowFullscreen = true; o.allow = "autoplay; fullscreen; encrypted-media; picture-in-picture"; }
   kutu.replaceChildren(o);
   if(mp4 && window.Plyr) plyr = new Plyr(o, {
-    controls: ["play-large","play","rewind","fast-forward","mute","volume","current-time","duration","progress","settings","pip","airplay","fullscreen"],
+    controls: ["play-large","play","mute","volume","current-time","duration","progress","rewind","fast-forward","settings","pip","airplay","fullscreen"],
     settings: ["speed"], speed: { selected:1, options:[0.5,0.75,1,1.25,1.5,2] },
     displayDuration: true, invertTime: false, toggleInvert: false, tooltips: { controls:false, seek:true },
     seekTime: 10,
@@ -624,6 +635,7 @@ function oynat(adres){
       settings:"Ayarlar", speed:"Hız", normal:"Normal", mute:"Sesi kapat", unmute:"Sesi aç",
       enterFullscreen:"Tam ekran", exitFullscreen:"Tam ekrandan çık", pip:"Küçük pencere" }
   });
+  if(plyr){ simgeleriDegistir(); plyr.on("ready", simgeleriDegistir); }
 }
 
 function kaynaklar(f){
