@@ -98,6 +98,41 @@ body.sinema .sahne .kapak,body.sinema .sahne .kapak::before{border-radius:0}
 #paylasMenu[hidden]{display:none}
 #paylasMenu a,#paylasMenu button{display:block;width:100%;text-align:left;background:none;color:var(--metin);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:6px}
 #paylasMenu a:hover,#paylasMenu button:hover{background:var(--buton)}
+.kisiAdi{font-size:clamp(28px,5vw,46px);margin:14px 0 6px;line-height:1.1;overflow-wrap:anywhere}
+.kisiAdi small{color:#ff7a1a;font-size:1em;text-transform:uppercase}
+.kisiSekmeler{display:flex;flex-wrap:wrap;gap:4px 8px;margin-bottom:14px}
+.kisiSekmeler button{background:none;color:var(--soluk);text-transform:uppercase;font-weight:700;font-size:14px;padding:6px 8px}
+.kisiSekmeler button:hover{color:var(--metin)}
+.kisiSekmeler button[hidden],.filmoOk[hidden],#kisiFotoBolum[hidden],#bioDevam[hidden],#kisiSil[hidden]{display:none}
+.kisiUst{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:24px;align-items:start;scroll-margin-top:10px}
+.kisiKart{background:var(--kutu);border-radius:10px;overflow:hidden}
+.kisiKimlik{display:grid;grid-template-columns:1fr 1fr}
+#kisiFoto{aspect-ratio:2/3;background:var(--buton);display:grid;place-items:center;font-size:60px;overflow:hidden}
+#kisiFoto img{width:100%;height:100%;object-fit:cover}
+#kisiDogum{margin:0;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:10px;font-style:italic}
+#kisiDogum dt{color:var(--soluk);font-size:13px;margin-top:12px}
+#kisiDogum dd{margin:2px 0 0}
+#kisiBio{padding:14px;text-align:center}
+#kisiBio h2{text-transform:uppercase;margin:0 0 10px}
+#kisiBiyografi{text-align:left;white-space:pre-line;line-height:1.55;margin:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:9;overflow:hidden;overflow-wrap:anywhere}
+#kisiBiyografi.acik{display:block}
+#bioDevam{background:none;color:var(--pembe);font-weight:700;margin-top:8px}
+#kisiVideo>*{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:8px;background:#000}
+#kisiVideo>.fragmanYok{display:grid;place-items:center;background:var(--kutu);text-transform:uppercase}
+.filmoSarmal{display:flex;align-items:center;gap:6px}
+.filmoOk{background:none;color:var(--metin);font-size:34px;padding:0 6px}
+#filmoSerit{flex:1;min-width:0;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:8px}
+.filmoKart{flex:0 0 140px;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;background:none;color:var(--metin);text-align:left;padding:0;scroll-snap-align:start}
+.filmoAfis{aspect-ratio:2/3;border-radius:8px;overflow:hidden;background:var(--buton);display:grid;place-items:center;font-size:36px}
+.filmoAfis img{width:100%;height:100%;object-fit:cover}
+.filmoKart b{font-size:14px;line-height:1.25;overflow-wrap:anywhere}
+.filmoKart small{color:var(--soluk);font-style:italic}
+#kisiFotolar{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+#kisiFotolar button{padding:0;background:var(--buton);aspect-ratio:2/3;overflow:hidden;border-radius:8px}
+#kisiFotolar img{width:100%;height:100%;object-fit:cover;display:block}
+#fotoPenceresi{width:auto;max-width:94vw;text-align:center;padding:10px}
+#buyukFoto{display:block;max-width:100%;max-height:78vh;margin:0 auto 8px}
+@media(max-width:760px){.kisiUst{grid-template-columns:minmax(0,1fr)}.filmoOk{display:none}}
 .seriBaslik{grid-column:1/-1;margin:10px 0 0;padding:6px 10px;border-left:4px solid var(--vurgu);background:var(--baslikKutu);font-size:1rem}
 button{background:var(--buton);color:var(--butonMetin);border:0;border-radius:8px;padding:9px 16px;cursor:pointer;font:inherit}
 header button{background:var(--koyu)}
@@ -355,6 +390,28 @@ button.aktif,button.sil,.slayt,.ok,.kapak,.rozet,.yanListe .im{color:#fff}
     </aside>
     </div>
   </section>
+  <section id="kisiAlani" hidden>
+    <h1 class="kisiAdi"><span id="kisiAdi"></span> <small>Genel Bakış</small></h1>
+    <div class="kisiSekmeler">
+      <button type="button" data-git="kisiUst">Genel Bakış</button><button type="button" data-git="kisiBio">Biyografi</button><button type="button" data-git="kisiFilmo">Filmografi</button><button type="button" data-git="kisiFotoBolum" id="fotoSekme">Fotoğraflar</button>
+    </div>
+    <div class="satir" id="kisiSatiri" hidden><button id="kisiDuzenle">✏️ Bilgileri düzenle</button><button id="kisiSil" class="sil">Kişiyi sil</button></div>
+    <div class="kisiUst" id="kisiUst">
+      <div class="kisiKart">
+        <div class="kisiKimlik"><div id="kisiFoto"></div><dl id="kisiDogum"></dl></div>
+        <div id="kisiBio"><h2>Biyografi</h2><p id="kisiBiyografi"></p><button type="button" id="bioDevam">Devamını oku</button></div>
+      </div>
+      <div class="kisiFragman"><div id="kisiVideo"></div><p class="soluk" id="kisiVideoAd"></p></div>
+    </div>
+    <div id="kisiFilmo">
+      <h2 class="bolumBaslik">Filmografi</h2>
+      <div class="filmoSarmal"><button type="button" class="filmoOk" data-yon="-1" aria-label="Geri">‹</button><div id="filmoSerit"></div><button type="button" class="filmoOk" data-yon="1" aria-label="İleri">›</button></div>
+    </div>
+    <div id="kisiFotoBolum">
+      <h2 class="bolumBaslik">Fotoğraflar</h2>
+      <div id="kisiFotolar"></div>
+    </div>
+  </section>
   <div id="vitrinAlani" hidden aria-label="Öne çıkan filmler">
     <div id="vitrin"></div>
     <button type="button" class="ok sol" aria-label="Önceki">←</button>
@@ -364,10 +421,6 @@ button.aktif,button.sil,.slayt,.ok,.kapak,.rozet,.yanListe .im{color:#fff}
   <div>
   <div id="anaSekmeler" hidden></div>
   <h2 class="bolumBaslik" id="listeBaslik">Filmler</h2>
-  <div class="satir" id="kisiSatiri" hidden>
-    <button id="kisiDuzenle">Düzenle</button>
-    <button id="kisiSil" class="sil">Kişiyi sil</button>
-  </div>
   <p id="durum">Yükleniyor...</p>
   <div class="izgara" id="liste"></div>
   </div>
@@ -475,11 +528,20 @@ button.aktif,button.sil,.slayt,.ok,.kapak,.rozet,.yanListe .im{color:#fff}
   </form>
 </dialog>
 
+<dialog id="fotoPenceresi" aria-label="Fotoğraf"><img id="buyukFoto" alt=""><button type="button" data-kapat>Kapat</button></dialog>
+
 <dialog id="kisiPenceresi">
   <form id="kisiFormu">
     <h2 id="kisiBaslik"></h2>
     <label>Ad soyad <input name="ad" required></label>
     <label>Fotoğraf linki (boş kalabilir) <input name="foto"></label>
+    <label>veya bilgisayardan seç <input type="file" id="fotoDosya" accept="image/*"></label>
+    <label>Doğum tarihi <input name="dogum_tarihi" placeholder="Örnek: 8 Kasım 1935"></label>
+    <label>Doğum yeri <input name="dogum_yeri" placeholder="Örnek: Sceaux, Fransa"></label>
+    <label>Biyografi <textarea name="biyografi" rows="6"></textarea></label>
+    <label>Galeri fotoğrafları (her satıra bir link) <textarea name="fotolar" rows="4"></textarea></label>
+    <label>veya bilgisayardan galeriye ekle <input type="file" id="galeriDosya" accept="image/*" multiple></label>
+    <p class="soluk" id="fotoDurum" role="status"></p>
     <p class="hata" id="kisiHata"></p>
     <div class="satir"><button class="ana">Kaydet</button><button type="button" data-kapat>Vazgeç</button></div>
   </form>
@@ -494,7 +556,7 @@ const db = supabase.createClient(
 );
 
 const $ = id => document.getElementById(id);
-let kisiler = [], acikKisi = null, filmler = [], secili = null, bolum = "filmler", admin = false, kisiFiltre = "";
+let kisiler = [], filmler = [], secili = null, bolum = "filmler", admin = false, kisiFiltre = "";
 
 function el(etiket, metin, sinif){
   const e = document.createElement(etiket);
@@ -978,6 +1040,9 @@ function ciz(){
   const uyar = x => String(x).toLocaleLowerCase("tr").includes(q);
   const anasayfa = bolum === "filmler" && !secili && !kisi && !suz && !q;
   const yanli = bolum === "filmler" && !secili;
+  $("kisiAlani").hidden = !kisi;
+  $("anaDuzen").hidden = !!kisi;
+  kisiSayfasi(kisi);
   $("anaYan").hidden = !yanli;
   $("anaDuzen").classList.toggle("duzen", yanli);
   $("anaSekmeler").hidden = !anasayfa;
@@ -1035,8 +1100,6 @@ function ciz(){
     };
     kartlar.unshift(arti);
   }
-  acikKisi = kisi ? kisiler.find(k => k.ad === kisi) || null : null;
-  $("kisiSatiri").hidden = !(admin && acikKisi);
   $("liste").replaceChildren(...kartlar);
   $("listeBaslik").textContent = secim ? "Film Robotu: " + $("liste").querySelectorAll(".filmKart").length + " film" : suz?.alan === "oz" ? OZEL[suz.deger]?.ad || "Filmler" : suz ? (suz.alan === "dil" ? DILLER[suz.deger]?.ad || suz.deger : suz.deger) + " Filmleri" : kisi ? kisi + " filmleri" :
     bolum === "listem" ? "İzleme Listem" : bolum === "olmeden" ? "Ölmeden İzle" : bolum === "seri" ? "Seri Filmler" : bolum === "oyuncular" ? "Oyuncular" : bolum === "yonetmenler" ? "Yönetmenler" : "Filmler";
@@ -1124,23 +1187,28 @@ function kapakCiz(){
   kutu.replaceChildren(r);
 }
 
+async function resimYukle(dosya){
+  const resim = await createImageBitmap(dosya);
+  const oran = Math.min(1, 1280 / Math.max(resim.width, resim.height)), tuval = document.createElement("canvas");
+  tuval.width = Math.round(resim.width * oran); tuval.height = Math.round(resim.height * oran);
+  tuval.getContext("2d").drawImage(resim, 0, 0, tuval.width, tuval.height);
+  const veri = await new Promise(tamam => tuval.toBlob(tamam, "image/jpeg", .85));
+  const ad = Date.now() + "-" + Math.random().toString(36).slice(2, 8) + ".jpg";
+  const kova = db.storage.from("kapaklar");
+  const { error } = await kova.upload(ad, veri, { contentType:"image/jpeg" });
+  if(error) throw error;
+  return kova.getPublicUrl(ad).data.publicUrl;
+}
+
 async function kapakYukle(dosya){
   const form = $("filmFormu"), no = formNo, durum = $("kapakDurum");
   const dugmeler = form.querySelectorAll(".altCubuk button:not([data-kapat])");
   dugmeler.forEach(d => d.disabled = true);
   durum.textContent = "Resim yükleniyor…";
   try{
-    const resim = await createImageBitmap(dosya);
-    const oran = Math.min(1, 1280 / resim.width), tuval = document.createElement("canvas");
-    tuval.width = Math.round(resim.width * oran); tuval.height = Math.round(resim.height * oran);
-    tuval.getContext("2d").drawImage(resim, 0, 0, tuval.width, tuval.height);
-    const veri = await new Promise(tamam => tuval.toBlob(tamam, "image/jpeg", .85));
-    const ad = Date.now() + "-" + Math.random().toString(36).slice(2, 8) + ".jpg";
-    const kova = db.storage.from("kapaklar");
-    const { error } = await kova.upload(ad, veri, { contentType:"image/jpeg" });
-    if(error) throw error;
+    const adres = await resimYukle(dosya);
     if(no === formNo){
-      form.elements.kapak.value = kova.getPublicUrl(ad).data.publicUrl;
+      form.elements.kapak.value = adres;
       durum.textContent = "✓ Yüklendi. Kaydet'e basmayı unutma.";
       kapakCiz();
     }
@@ -1249,7 +1317,93 @@ function formAc(film){
   $("filmPenceresi").scrollTop = 0;
 }
 
-window.onhashchange = () => { if(/^#((tur|yil|dil|oz|robot)-|olmeden$|seri$)/.test(location.hash)) scrollTo(0,0); ciz(); };
+window.onhashchange = () => { if(/^#((tur|yil|dil|oz|robot|kisi)-|olmeden$|seri$)/.test(location.hash)) scrollTo(0,0); ciz(); };
+
+async function kisiResimYukle(dosyalar, galeri){
+  const form = $("kisiFormu"), no = form.dataset.no, durum = $("fotoDurum");
+  const kaydet = form.querySelector("button.ana");
+  kaydet.disabled = true;
+  try{
+    for(let i = 0; i < dosyalar.length; i++){
+      durum.textContent = "Yükleniyor… (" + (i + 1) + "/" + dosyalar.length + ")";
+      const adres = await resimYukle(dosyalar[i]);
+      if(no !== form.dataset.no) break;
+      if(galeri) form.elements.fotolar.value = [form.elements.fotolar.value.trim(), adres].filter(Boolean).join("\n");
+      else form.elements.foto.value = adres;
+    }
+    if(no === form.dataset.no) durum.textContent = "✓ Yüklendi. Kaydet'e basmayı unutma.";
+  }catch(e){ if(no === form.dataset.no) durum.textContent = "Yüklenemedi: " + (e.message || e); }
+  kaydet.disabled = false;
+}
+$("fotoDosya").onchange = e => { if(e.target.files[0]) kisiResimYukle([e.target.files[0]], false); };
+$("galeriDosya").onchange = e => { if(e.target.files.length) kisiResimYukle([...e.target.files], true); };
+
+let kisiImza = "", kisiBilgi = null;
+function kisiSayfasi(ad){
+  if(!ad){ kisiImza = ""; kisiBilgi = null; $("kisiVideo").replaceChildren(); return; }
+  const kayitlar = kisiler.filter(k => k.ad === ad);
+  const filmleri = filmler.filter(f => f.yonetmen === ad || (f.oyuncular || []).includes(ad))
+    .sort((a, b) => (b.yil || 0) - (a.yil || 0) || b.id - a.id);
+  const oyuncuMu = kayitlar.length ? kayitlar.some(k => k.tur === "oyuncu") : filmleri.some(f => (f.oyuncular || []).includes(ad));
+  const tur = oyuncuMu ? "oyuncu" : "yonetmen";
+  const kayit = kayitlar.find(k => k.tur === tur) || null;
+  kisiBilgi = { ad, tur, kayit };
+  document.querySelectorAll("[data-bolum]").forEach(x => x.classList.toggle("aktif", x.dataset.bolum === (oyuncuMu ? "oyuncular" : "yonetmenler")));
+  $("kisiSatiri").hidden = !admin;
+  $("kisiSil").hidden = !kayit;
+  const fragmanli = filmleri.find(f => f.fragman_link);
+  const fotolar = String(kayit?.fotolar || "").split("\n").map(x => temizle(x)).filter(Boolean);
+  const imza = JSON.stringify([kisiBilgi, filmleri.map(f => [f.id, f.ad, f.yil, f.poster, f.fragman_link])]);
+  if(imza === kisiImza) return;
+  kisiImza = imza;
+  $("kisiAdi").textContent = ad;
+  const resim = (adres, yedek) => {
+    const r = el("img"); r.src = adres; r.alt = "";
+    r.onerror = () => r.replaceWith(el("span", yedek));
+    return r;
+  };
+  $("kisiFoto").replaceChildren(kayit?.foto ? resim(kayit.foto, "👤") : el("span", "👤"));
+  $("kisiDogum").replaceChildren(...[["Doğum Tarihi", kayit?.dogum_tarihi], ["Doğum Yeri", kayit?.dogum_yeri], ["Meslek", oyuncuMu ? "Oyuncu" : "Yönetmen"]]
+    .flatMap(([baslik, deger]) => [el("dt", baslik), el("dd", deger || "-")]));
+  $("kisiBiyografi").textContent = kayit?.biyografi || "Henüz biyografi eklenmedi.";
+  $("kisiBiyografi").classList.remove("acik");
+  $("bioDevam").textContent = "Devamını oku";
+  $("bioDevam").hidden = (kayit?.biyografi || "").length < 300;
+  let video = el("div", "Fragman yakında", "fragmanYok");
+  if(fragmanli){
+    const adres = temizle(fragmanli.fragman_link);
+    if(/\.(mp4|webm)(\?|$)/i.test(adres)){ video = el("video"); video.controls = true; video.preload = "metadata"; }
+    else { video = el("iframe"); video.allowFullscreen = true; video.allow = "fullscreen; picture-in-picture"; video.title = fragmanli.ad + " fragmanı"; }
+    video.src = adres;
+  }
+  $("kisiVideo").replaceChildren(video);
+  $("kisiVideoAd").textContent = fragmanli ? fragmanli.ad + " - Fragman" : "";
+  $("filmoSerit").replaceChildren(...(filmleri.length ? filmleri.map(f => {
+    const d = el("button", null, "filmoKart"); d.type = "button";
+    const p = el("div", null, "filmoAfis");
+    p.append(f.poster ? resim(f.poster, "🎬") : el("span", "🎬"));
+    d.append(p, el("b", f.ad), el("small", f.yil ? String(f.yil) : ""));
+    d.onclick = () => filmeGit(f);
+    return d;
+  }) : [el("p", "Sitede henüz filmi yok.", "soluk")]));
+  document.querySelectorAll(".filmoOk").forEach(o => o.hidden = !filmleri.length);
+  $("filmoSerit").scrollLeft = 0;
+  $("kisiFotolar").replaceChildren(...fotolar.map(adres => {
+    const d = el("button"); d.type = "button"; d.setAttribute("aria-label", "Fotoğrafı büyüt");
+    const r = el("img"); r.src = adres; r.alt = ""; r.onerror = () => d.remove();
+    d.append(r);
+    d.onclick = () => { $("buyukFoto").src = adres; $("fotoPenceresi").showModal(); };
+    return d;
+  }));
+  $("kisiFotoBolum").hidden = $("fotoSekme").hidden = !fotolar.length;
+}
+$("bioDevam").onclick = () => {
+  const acik = $("kisiBiyografi").classList.toggle("acik");
+  $("bioDevam").textContent = acik ? "Kısalt" : "Devamını oku";
+};
+document.querySelectorAll("[data-git]").forEach(b => b.onclick = () => $(b.dataset.git).scrollIntoView({ behavior:"smooth", block:"start" }));
+document.querySelectorAll(".filmoOk").forEach(o => o.onclick = () => $("filmoSerit").scrollBy({ left:Number(o.dataset.yon) * $("filmoSerit").clientWidth * .8, behavior:"smooth" }));
+$("fotoPenceresi").onclick = e => { if(e.target === $("fotoPenceresi")) $("fotoPenceresi").close(); };
 
 function kisiFormAc(kayit, tur, eskiAd){
   const form = $("kisiFormu");
@@ -1258,14 +1412,17 @@ function kisiFormAc(kayit, tur, eskiAd){
   form.dataset.tur = tur;
   form.dataset.eski = eskiAd || "";
   form.elements.ad.value = eskiAd || "";
-  form.elements.foto.value = kayit ? kayit.foto || "" : "";
+  for(const alan of ["foto","dogum_tarihi","dogum_yeri","biyografi","fotolar"]) form.elements[alan].value = kayit ? kayit[alan] || "" : "";
+  form.dataset.no = String(Number(form.dataset.no || 0) + 1);
+  $("fotoDurum").textContent = "";
   $("kisiBaslik").textContent = eskiAd ? "Kişiyi düzenle" : tur === "oyuncu" ? "Yeni oyuncu" : "Yeni yönetmen";
   $("kisiHata").textContent = "";
   $("kisiPenceresi").showModal();
 }
-$("kisiDuzenle").onclick = () => kisiFormAc(acikKisi, acikKisi.tur, acikKisi.ad);
+$("kisiDuzenle").onclick = () => kisiFormAc(kisiBilgi.kayit, kisiBilgi.tur, kisiBilgi.ad);
 $("kisiSil").onclick = async () => {
-  const kisi = acikKisi;
+  const kisi = kisiBilgi?.kayit;
+  if(!kisi) return;
   if(!await silSor(kisi.ad + " silinsin mi? (Filmlerdeki adı kalır.)")) return;
   const { error } = await db.from("kisiler").delete().eq("id", kisi.id);
   if(error){ alert("Silinemedi: " + error.message); return; }
@@ -1276,6 +1433,10 @@ $("kisiFormu").onsubmit = async e => {
   e.preventDefault();
   const form = e.target, id = form.dataset.id;
   const kayit = { ad: form.elements.ad.value.trim(), tur: form.dataset.tur, foto: temizle(form.elements.foto.value) };
+  for(const alan of ["dogum_tarihi","dogum_yeri","biyografi","fotolar"]){
+    const deger = form.elements[alan].value.trim();
+    if(deger || kisiler.some(k => alan in k)) kayit[alan] = deger;
+  }
   const sorgu = id ? db.from("kisiler").update(kayit).eq("id", id) : db.from("kisiler").insert(kayit);
   const { data, error } = await sorgu.select();
   if(error || !data.length){ $("kisiHata").textContent = "Kaydedilemedi: " + (error ? error.message : "yetki yok"); return; }
