@@ -218,6 +218,21 @@ textarea{width:100%;background:var(--buton);color:var(--butonMetin);border:0;bor
 :root{--plyr-color-main:var(--vurgu)}
 .cerceve .plyr{position:absolute;inset:0;width:100%;height:100%}
 .cerceve .plyr__video-wrapper{height:100%}
+/* JW Player tarzı kontrol çubuğu (yalnızca doğrudan video dosyalarında) */
+.cerceve .plyr{--plyr-video-control-color:#fff;--plyr-control-icon-size:19px;--plyr-range-track-height:4px;--plyr-range-thumb-height:13px;--plyr-video-control-background-hover:transparent;--plyr-video-range-track-background:#ffffff40;--plyr-video-progress-buffered-background:#ffffff66}
+.cerceve .plyr--video .plyr__controls{flex-wrap:wrap;justify-content:flex-start;padding:22px 10px 6px;background:linear-gradient(transparent,#000c 45%,#000e)}
+.cerceve .plyr__controls .plyr__progress__container{order:-1;flex:0 0 100%;margin:0;padding:0 4px}
+.cerceve .plyr__controls .plyr__control{border-radius:4px}
+.cerceve .plyr__controls .plyr__controls__item:first-child{margin-right:0}
+.cerceve .plyr--video .plyr__controls .plyr__control:hover{color:var(--vurgu);filter:brightness(1.25)}
+.cerceve .plyr--video .plyr__control:focus-visible{outline:2px solid var(--vurgu)}
+.cerceve .plyr__controls .plyr__time{font-size:13px;margin-left:8px}
+.cerceve .plyr__controls .plyr__time--duration{display:inline-block;margin:0 auto 0 0}
+.cerceve .plyr__controls .plyr__time--duration::before{content:"/";margin:0 6px;opacity:.6}
+.cerceve .plyr__controls .plyr__volume{width:auto;min-width:0;max-width:120px;flex:0 1 auto}
+.cerceve .plyr__control--overlaid{background:var(--vurgu);padding:22px;box-shadow:0 4px 22px #0009}
+.cerceve .plyr__control--overlaid:hover{background:var(--bordo)}
+@media(max-width:640px){.cerceve .plyr__volume input,.cerceve [data-plyr="pip"],.cerceve [data-plyr="airplay"]{display:none}.cerceve .plyr__controls .plyr__time{margin-left:4px;font-size:12px}.cerceve .plyr__controls .plyr__control{padding:6px}.cerceve .plyr__control--overlaid{padding:15px}}
 #yorumFormu input{width:100%;margin-bottom:8px}
 .tuzak{position:absolute;left:-9999px}
 .logo{display:flex;align-items:center;gap:10px}
@@ -593,14 +608,16 @@ function oynat(adres){
   const kutu = $("oynatici");
   adres = temizle(adres);
   if(!adres){ kutu.replaceChildren(el("p","Henüz link eklenmedi.")); return; }
-  const mp4 = adres.split("?")[0].toLowerCase().endsWith(".mp4");
+  const mp4 = adres.split("?")[0].toLowerCase().endsWith(".mp4") || /\.webm$/i.test(adres.split("?")[0]);
   const o = document.createElement(mp4 ? "video" : "iframe");
   o.src = adres;
   if(mp4){ o.controls = true; o.playsInline = true; }
   else { o.allowFullscreen = true; o.allow = "autoplay; fullscreen; encrypted-media; picture-in-picture"; }
   kutu.replaceChildren(o);
   if(mp4 && window.Plyr) plyr = new Plyr(o, {
-    controls: ["play-large","play","rewind","fast-forward","progress","current-time","duration","mute","volume","settings","pip","airplay","fullscreen"],
+    controls: ["play-large","play","rewind","fast-forward","mute","volume","current-time","duration","progress","settings","pip","airplay","fullscreen"],
+    settings: ["speed"], speed: { selected:1, options:[0.5,0.75,1,1.25,1.5,2] },
+    displayDuration: true, invertTime: false, toggleInvert: false, tooltips: { controls:false, seek:true },
     seekTime: 10,
     iconUrl: "https://cdn.jsdelivr.net/npm/plyr@3.8.5/dist/plyr.svg",
     i18n: { play:"Oynat", pause:"Duraklat", rewind:"{seektime} sn geri", fastForward:"{seektime} sn ileri",
