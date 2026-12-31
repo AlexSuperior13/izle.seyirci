@@ -88,10 +88,8 @@ header nav #yilBtn.aktif{border-bottom-color:#fff;font-weight:700}
 #sinemaBtn svg{width:24px;height:24px;fill:none;stroke:var(--altin);stroke-width:1.8}
 #sinemaBtn[aria-pressed="true"]{background:var(--vurgu);color:#fff}
 #sinemaBtn[aria-pressed="true"] svg{stroke:#fff}
-body.sinema{overflow-x:clip}
-body.sinema .sahne{width:calc(100vw - var(--kaydirma,0px));margin-left:calc(50% - (100vw - var(--kaydirma,0px)) / 2);background:#000}
-body.sinema .sahne .cerceve{aspect-ratio:auto;height:min(calc((100vw - var(--kaydirma,0px)) * 9 / 16),calc(100vh - 110px));border-radius:0}
-body.sinema .sahne .kapak,body.sinema .sahne .kapak::before{border-radius:0}
+body.sinema{overflow-x:clip;--en:max(100%,min(1500px,100vw - var(--kaydirma,0px) - 32px,(100vh - 110px) * 16 / 9))}
+body.sinema .sahne,body.sinema #kaynakAlani{width:var(--en);margin-left:calc((100% - var(--en)) / 2)}
 .islemler{display:grid;gap:8px}
 .islemler>button{width:100%;padding:11px}
 #paylasMenu{display:grid;gap:4px;background:var(--kutu);border:1px solid var(--cizgi);border-radius:8px;padding:6px}
