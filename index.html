@@ -131,6 +131,11 @@ body.sinema .sahne,body.sinema #kaynakAlani{width:var(--en);margin-left:calc((10
 #fotoPenceresi{width:auto;max-width:94vw;text-align:center;padding:10px}
 #buyukFoto{display:block;max-width:100%;max-height:78vh;margin:0 auto 8px}
 @media(max-width:760px){.kisiUst{grid-template-columns:minmax(0,1fr)}.filmoOk{display:none}}
+.bilgiUst{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#imdbRozet{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--metin);white-space:nowrap}
+#imdbRozet[hidden]{display:none}
+#imdbRozet span{color:var(--altin);font-weight:700;font-size:14px}
+#imdbRozet b{font-size:22px}
 .seriBaslik{grid-column:1/-1;margin:10px 0 0;padding:6px 10px;border-left:4px solid var(--vurgu);background:var(--baslikKutu);font-size:1rem}
 button{background:var(--buton);color:var(--butonMetin);border:0;border-radius:8px;padding:9px 16px;cursor:pointer;font:inherit}
 header button{background:var(--koyu)}
@@ -331,7 +336,7 @@ button.aktif,button.sil,.slayt,.ok,.kapak,.rozet,.yanListe .im{color:#fff}
     </div>
     <div class="duzen">
     <div>
-    <div class="bilgiUst"><h2 id="baslik"></h2></div>
+    <div class="bilgiUst"><h2 id="baslik"></h2><a id="imdbRozet" target="_blank" rel="noopener" hidden><span>IMDb</span><b id="imdbDeger"></b></a></div>
     <div class="kutu kunye">
       <div class="afisSutun"><div class="afis" id="afis"></div>
         <div class="satir" id="adminSatiri" hidden>
@@ -480,6 +485,12 @@ button.aktif,button.sil,.slayt,.ok,.kapak,.rozet,.yanListe .im{color:#fff}
         <label>Yönetmen <input name="yonetmen" list="yonetmenOneri"></label>
         <label>Ülke <input name="ulke" list="ulkeOneri"></label>
       </div>
+      <div class="ikili">
+        <label>IMDb puanı <input name="imdb_puan" inputmode="decimal" placeholder="Örnek: 8.5"></label>
+        <label>IMDb linki veya kodu <input name="imdb_link" placeholder="Örnek: tt0407887"></label>
+      </div>
+      <p><button type="button" id="imdbGetir">IMDb puanını otomatik getir</button> <button type="button" id="imdbAnahtar">Anahtarı değiştir</button></p>
+      <p class="soluk" id="imdbDurum" role="status"></p>
       <label class="onay"><input type="checkbox" name="oneri"> Tavsiye Filmler'de göster</label>
       <label class="onay"><input type="checkbox" name="izlemeli"> Ölmeden İzle listesinde göster</label>
       <label>Seri adı (seri filmiyse) <input name="seri" list="seriOneri" placeholder="Aynı serideki filmlere aynı adı yaz"></label>
@@ -937,6 +948,11 @@ function detayCiz(f){
   $("izleYil").textContent = f.yil ? "(" + f.yil + ")" : "";
   $("izleAlt").textContent = f.orijinal_ad || "";
   $("yolAd").textContent = f.ad;
+  const imdbPuan = String(f.imdb_puan || "").trim(), kod = imdbKodu(f.imdb_link);
+  $("imdbRozet").hidden = !imdbPuan;
+  $("imdbDeger").textContent = imdbPuan;
+  if(kod) $("imdbRozet").href = "https://www.imdb.com/title/" + kod + "/";
+  else $("imdbRozet").removeAttribute("href");
   bilgiCiz(f);
   yanCiz();
   onerCiz(f);
@@ -1176,6 +1192,35 @@ function cipleriCiz(){
   });
 }
 
+const imdbKodu = x => (String(x || "").match(/tt\d{7,10}/) || [""])[0];
+function anahtarSor(){
+  const yeni = (prompt("OMDb API anahtarını yapıştır (yalnızca bu tarayıcıda saklanır):") || "").trim();
+  if(yeni){ try{ localStorage.setItem("omdbAnahtar", yeni); }catch(e){} }
+  return yeni;
+}
+$("imdbAnahtar").onclick = () => { if(anahtarSor()) $("imdbDurum").textContent = "Anahtar kaydedildi."; };
+$("imdbGetir").onclick = async () => {
+  const form = $("filmFormu"), no = formNo, durum = $("imdbDurum"), v = ad => form.elements[ad].value.trim();
+  const kod = imdbKodu(v("imdb_link")), ad = v("orijinal_ad") || v("ad");
+  if(!kod && !ad){ durum.textContent = "Önce film adını ya da IMDb kodunu yaz."; return; }
+  let anahtar = "";
+  try{ anahtar = localStorage.getItem("omdbAnahtar") || ""; }catch(e){}
+  anahtar = anahtar || anahtarSor();
+  if(!anahtar) return;
+  const soru = new URLSearchParams(kod ? { i:kod, apikey:anahtar } : { t:ad, apikey:anahtar });
+  if(!kod && v("yil")) soru.set("y", v("yil"));
+  durum.textContent = "Aranıyor…";
+  try{
+    const veri = await (await fetch("https://www.omdbapi.com/?" + soru)).json();
+    if(no !== formNo) return;
+    if(veri.Response !== "True"){ durum.textContent = "Bulunamadı: " + (veri.Error || "bilinmeyen hata"); return; }
+    if(!veri.imdbRating || veri.imdbRating === "N/A"){ durum.textContent = "Bu filmin IMDb puanı yok."; return; }
+    form.elements.imdb_puan.value = veri.imdbRating;
+    form.elements.imdb_link.value = veri.imdbID;
+    durum.textContent = "✓ " + veri.Title + " (" + veri.Year + "): " + veri.imdbRating + ". Doğru filmse Kaydet'e bas.";
+  }catch(e){ if(no === formNo) durum.textContent = "Bağlantı kurulamadı, puanı elle yazabilirsin."; }
+};
+
 function kapakCiz(){
   const kutu = $("kapakOnizleme"), adres = temizle($("filmFormu").elements.kapak.value);
   if(!adres){ kutu.textContent = "Thumbnail önizleme (16:9)"; return; }
@@ -1301,7 +1346,7 @@ function formAc(film){
   form.dataset.id = film ? film.id : "";
   $("formBaslik").textContent = film ? "Filmi düzenle" : "Yeni film";
   $("filmHata").textContent = "";
-  if(film) for(const alan of ["ad","yil","yonetmen","ozet","tur","sure","orijinal_ad","ulke","dil","kalite","seri","kapak","poster","film_link","fragman_link"]) form.elements[alan].value = film[alan] ?? "";
+  if(film) for(const alan of ["ad","yil","yonetmen","ozet","tur","sure","orijinal_ad","ulke","dil","kalite","seri","imdb_puan","imdb_link","kapak","poster","film_link","fragman_link"]) form.elements[alan].value = film[alan] ?? "";
   if(film) form.elements.oyuncular.value = (film.oyuncular || []).join(", ");
   formNo++;
   $("filmBilgi").textContent = "";
@@ -1310,6 +1355,7 @@ function formAc(film){
   form.elements.izlemeli.checked = !!film?.izlemeli;
   $("kaydetYeni").hidden = !!film;
   $("kapakDurum").textContent = "";
+  $("imdbDurum").textContent = "";
   onerileriDoldur(); cipleriCiz(); posterCiz(); kapakCiz();
   if(!$("filmPenceresi").open) $("filmPenceresi").showModal();
   $("filmPenceresi").scrollTop = 0;
@@ -1586,6 +1632,10 @@ $("filmFormu").onsubmit = async e => {
   if(filmler.some(f => "oneri" in f) || form.elements.oneri.checked) film.oneri = form.elements.oneri.checked;
   if(filmler.some(f => "izlemeli" in f) || form.elements.izlemeli.checked) film.izlemeli = form.elements.izlemeli.checked;
   if(filmler.some(f => "seri" in f) || v("seri")) film.seri = v("seri");
+  const imdbPuan = v("imdb_puan").replace(",", "."), imdbLink = v("imdb_link");
+  if(imdbPuan && !(Number(imdbPuan) >= 0 && Number(imdbPuan) <= 10)){ $("filmHata").textContent = "IMDb puanı 0 ile 10 arasında bir sayı olmalı."; return; }
+  if(filmler.some(f => "imdb_puan" in f) || imdbPuan) film.imdb_puan = imdbPuan;
+  if(filmler.some(f => "imdb_link" in f) || imdbLink) film.imdb_link = imdbLink;
   if(filmler.some(f => "kapak" in f) || v("kapak")) film.kapak = temizle(v("kapak"));
   const id = form.dataset.id;
   const sorgu = id ? db.from("filmler").update(film).eq("id", id) : db.from("filmler").insert(film);
