@@ -101,10 +101,6 @@ header nav #yilBtn.aktif{border-bottom-color:#fff;font-weight:700}
 .kunyeSag{min-width:0}
 #ozet{margin-top:0;line-height:1.6}
 .puanSatiri{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:14px 0}
-.puanKutu{display:flex;align-items:center;gap:10px}
-.puanKutu small{color:var(--soluk)}
-.puanKutu div>small:first-child{display:block;color:var(--altin)}
-.puanIm{width:52px;height:52px;border:2px solid var(--altin);border-radius:8px;display:grid;place-items:center;font-size:28px;color:var(--altin)}
 #fragmanBtn{display:flex;align-items:center;gap:12px;border-radius:40px;padding:6px 22px 6px 6px}
 #fragmanBtn:disabled{opacity:.55;cursor:default}
 .fragResim{width:46px;height:46px;border-radius:50%;background:#555 center/cover;display:grid;place-items:center;color:#fff;text-shadow:0 0 6px #000}
@@ -168,10 +164,12 @@ body.sinema .sahne,body.sinema #kaynakAlani,body.sinema .oynAlt{width:var(--en);
 #buyukFoto{display:block;max-width:100%;max-height:78vh;margin:0 auto 8px}
 @media(max-width:760px){.kisiUst{grid-template-columns:minmax(0,1fr)}.filmoOk{display:none}}
 .bilgiUst{display:flex;align-items:center;justify-content:space-between;gap:12px}
-#imdbRozet{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--metin);white-space:nowrap}
+#imdbRozet{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--metin);white-space:nowrap}
 #imdbRozet[hidden]{display:none}
-#imdbRozet span{color:var(--altin);font-weight:700;font-size:14px}
-#imdbRozet b{font-size:22px}
+#imdbRozet>span{width:52px;height:52px;border:2px solid var(--altin);border-radius:8px;display:grid;place-items:center;color:var(--altin);font-weight:800;font-size:15px}
+#imdbRozet small{color:var(--soluk)}
+#imdbRozet div>small:first-child{display:block;color:var(--altin)}
+#imdbRozet b{font-size:28px;color:var(--altin)}
 .seriBaslik{grid-column:1/-1;margin:10px 0 0;padding:6px 10px;border-left:4px solid var(--vurgu);background:var(--baslikKutu);font-size:1rem}
 button{background:var(--buton);color:var(--butonMetin);border:0;border-radius:8px;padding:9px 16px;cursor:pointer;font:inherit}
 header button{background:var(--koyu)}
@@ -282,7 +280,6 @@ header{position:relative;z-index:5}
 .duzen{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:24px;align-items:start}
 .duzen .kunye{grid-template-columns:clamp(220px,36%,300px) minmax(0,1fr);gap:24px}
 .bilgiUst{margin:18px 0 10px}
-#ustPuan{font-size:28px;color:var(--altin)}
 .genis{display:block;width:100%;margin-bottom:8px;padding:12px}
 .yanKutu{background:var(--kutu);border-radius:10px;margin-top:16px;overflow:hidden}
 .yanKutu h3{font-size:16px;padding:12px 16px;background:var(--baslikKutu)}
@@ -397,7 +394,7 @@ button.aktif,button.sil,.slayt,.ok,.kapak,.rozet,.yanListe .im{color:#fff}
     <div id="hataListesi" hidden></div>
     <div class="duzen">
     <div>
-    <div class="bilgiUst"><h2 id="baslik"></h2><a id="imdbRozet" target="_blank" rel="noopener" hidden><span>IMDb</span><b id="imdbDeger"></b></a></div>
+    <div class="bilgiUst"><h2 id="baslik"></h2></div>
     <div class="kutu kunye">
       <div class="afisSutun"><div class="afis" id="afis"></div>
         <div class="satir" id="adminSatiri" hidden>
@@ -408,7 +405,7 @@ button.aktif,button.sil,.slayt,.ok,.kapak,.rozet,.yanListe .im{color:#fff}
       <div class="kunyeSag">
         <p id="ozet"></p>
         <div class="puanSatiri">
-          <div class="puanKutu"><span class="puanIm" aria-hidden="true">★</span><div><small>Seyirci Puanı</small><b id="ustPuan"></b> <small id="ustOy"></small></div></div>
+          <a id="imdbRozet" target="_blank" rel="noopener" hidden><span>IMDb</span><div><small>IMDb Puanı</small><b id="imdbDeger"></b> <small>/ 10</small></div></a>
           <button id="fragmanBtn"><span class="fragResim" id="fragResim" aria-hidden="true">▶</span><span id="fragYazi">Fragman</span></button>
           <button id="begenBtn"></button>
         </div>
@@ -893,8 +890,6 @@ function tepkiCiz(f){
   deger.append(el("span", " / 10"));
   yazi.append(deger, el("small", bunun.length + " oy"));
   $("sitePuan").replaceChildren(el("i", "★"), yazi);
-  $("ustPuan").textContent = bunun.length ? ort.toFixed(1) : "-";
-  $("ustOy").textContent = "(" + bunun.length + " oy)";
   const begendi = benimMi(begeniler, f), listede = benimMi(liste, f), izledi = benimMi(izlenen, f);
   $("begenBtn").textContent = (begendi ? "♥ Beğendin " : "♡ Beğen ") + begeniler.filter(x => x.film_id === f.id).length;
   $("begenBtn").className = begendi ? "aktif" : "";
