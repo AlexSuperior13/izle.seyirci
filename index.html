@@ -52,6 +52,42 @@ header nav #yilBtn.aktif{border-bottom-color:#fff;font-weight:700}
 .izleBaslik h1{font-size:clamp(22px,3.4vw,32px);margin:0;line-height:1.2;overflow-wrap:anywhere}
 .izleBaslik h1 small{color:var(--soluk);font-weight:400;font-size:.8em}
 #izleAlt{color:var(--soluk);font-size:clamp(15px,2vw,19px);margin-top:2px}
+/* ---- oynatıcı: üst kutular, kulaklık/CC, altyazı, alt çubuk ---- */
+.cerceve{--sr:var(--vurgu)}
+.ustKatman{position:absolute;top:14px;right:14px;z-index:4;display:flex;flex-direction:column;align-items:flex-end;gap:8px;transition:opacity .3s;color:#fff}
+.ustKatman .kal{font-size:15px;margin-bottom:6px;text-shadow:0 1px 4px #000}
+.ustKatman .kal b{background:var(--vurgu);border-radius:5px;padding:2px 8px;font-size:12px;margin-left:6px}
+.ustKatman button{min-width:112px;padding:10px 14px;border-radius:4px;background:#000a;color:#ddd;font-weight:400}
+.ustKatman button.secik{background:var(--vurgu);color:#fff}
+.plyr--hide-controls .ustKatman,.plyr--hide-controls .altyaziKatman.yukari{opacity:1}
+.plyr--hide-controls .ustKatman{opacity:0;pointer-events:none}
+.plyr--hide-controls .altyaziKatman{bottom:18px}
+.altyaziKatman{position:absolute;left:6%;right:6%;bottom:80px;z-index:3;text-align:center;pointer-events:none;transition:bottom .3s}
+.altyaziKatman span{display:inline-block;background:#000b;color:#fff;border-radius:4px;padding:3px 10px;font-size:clamp(14px,2.2vw,24px);line-height:1.45;white-space:pre-line}
+.oynMenu{position:absolute;right:70px;bottom:82px;z-index:6;background:#111e;border:1px solid var(--vurgu);border-radius:6px;padding:6px;display:flex;flex-direction:column;gap:4px;color:#fff;font-size:13px}
+.oynMenu button{background:none;color:#ddd;padding:8px 16px;text-align:left;font-weight:400}
+.oynMenu button.secik{background:var(--vurgu);color:#fff}
+.oynMenu p{margin:0;padding:6px 10px}
+.cerceve .plyr__controls .pasif svg{opacity:.45}
+.cerceve .plyr__controls [data-plyr="cc"].acik{color:var(--vurgu)}
+.cerceve .plyr{--plyr-range-track-height:10px}
+.cerceve .plyr--video .plyr__controls{background:linear-gradient(transparent,#000c 35%,#000)}
+.cerceve .plyr__progress input[type=range]::-webkit-slider-runnable-track{border-radius:2px}
+.cerceve .plyr__progress input[type=range]::-webkit-slider-thumb{width:4px;height:14px;border-radius:1px;margin-top:-2px}
+.cerceve .plyr__progress input[type=range]::-moz-range-thumb{width:4px;height:14px;border-radius:1px}
+.cerceve .plyr__progress__buffer{height:10px;margin-top:-5px;border-radius:2px}
+.cerceve .plyr__controls .plyr__volume input{width:0;min-width:0;opacity:0;margin:0;transition:width .2s,opacity .2s}
+.cerceve .plyr__controls .plyr__volume:hover input,.cerceve .plyr__controls .plyr__volume:focus-within input{width:80px;opacity:1}
+.oynAlt{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 0 14px}
+.oynAlt[hidden]{display:none}
+.oynAlt .grup{display:flex}
+.oynAlt select{width:auto;min-width:160px;margin:0;border-radius:6px 0 0 6px;border:1px solid var(--vurgu);background:var(--kutu);color:var(--metin);padding:10px 12px;font-weight:700}
+.oynAlt #tekPart{border-radius:0 6px 6px 0;background:var(--vurgu);color:#fff;padding:10px 20px}
+.oynAlt #hataBtn{margin-left:auto;background:var(--kutu);color:var(--metin);border:1px solid var(--vurgu);font-weight:700}
+#hataListesi{margin:0 0 14px;padding:10px 14px;border:1px dashed var(--vurgu);border-radius:8px}
+#hataListesi[hidden]{display:none}
+.altSatir select{margin:0;width:auto;flex:0 0 auto}
+@media(max-width:640px){.ustKatman{top:6px;right:6px;gap:4px}.ustKatman .kal{font-size:11px;margin:0}.ustKatman button{min-width:0;padding:4px 8px;font-size:11px}.altyaziKatman{bottom:66px}.oynMenu{right:8px;bottom:64px;padding:3px}.oynMenu button{padding:4px 12px;font-size:12px}.cerceve .plyr{--plyr-control-icon-size:18px}.cerceve .plyr--video .plyr__controls{flex-wrap:wrap;padding-left:4px;padding-right:4px}.cerceve .plyr__controls .plyr__controls__item.plyr__control{padding:5px 3px;margin:0}.cerceve .plyr__controls .plyr__time{font-size:11px;margin-left:2px}.cerceve .plyr__controls .plyr__time--duration::before{margin:0 2px}.cerceve .plyr__controls .plyr__volume{display:none}}
 #kaynakAlani{margin-bottom:12px}
 #kaynakAlani[hidden]{display:none}
 .ustSekmeler{display:flex}
@@ -89,7 +125,7 @@ header nav #yilBtn.aktif{border-bottom-color:#fff;font-weight:700}
 #sinemaBtn[aria-pressed="true"]{background:var(--vurgu);color:#fff}
 #sinemaBtn[aria-pressed="true"] svg{stroke:#fff}
 body.sinema{overflow-x:clip;--en:max(100%,min(1500px,100vw - var(--kaydirma,0px) - 32px,(100vh - 110px) * 16 / 9))}
-body.sinema .sahne,body.sinema #kaynakAlani{width:var(--en);margin-left:calc((100% - var(--en)) / 2)}
+body.sinema .sahne,body.sinema #kaynakAlani,body.sinema .oynAlt{width:var(--en);margin-left:calc((100% - var(--en)) / 2)}
 .islemler{display:grid;gap:8px}
 .islemler>button{width:100%;padding:11px}
 #paylasMenu{display:grid;gap:4px;background:var(--kutu);border:1px solid var(--cizgi);border-radius:8px;padding:6px}
@@ -339,9 +375,14 @@ button.aktif,button.sil,.slayt,.ok,.kapak,.rozet,.yanListe .im{color:#fff}
   <section id="detayAlani" hidden>
     <div class="yol"><a href="#">Anasayfa</a> › <a href="#">Tüm Filmler</a> › <b id="yolAd"></b></div>
     <div class="izleBaslik"><h1><span id="izleAd"></span> <small id="izleYil"></small></h1><div id="izleAlt"></div></div>
+    <dialog id="hataPenceresi"><h3>Hata Bildir</h3>
+  <label>Sorun ne? <select id="hataNeden"><option>Video açılmıyor</option><option>Ses ya da dil yanlış</option><option>Altyazı sorunu</option><option>Yanlış film</option><option>Diğer</option></select></label>
+  <p class="soluk" id="hataDurum"></p>
+  <button type="button" id="hataGonder" class="ana">Gönder</button> <button type="button" id="hataKapat">Kapat</button>
+</dialog>
     <div id="kaynakAlani">
       <div class="ustSekmeler"><button type="button" id="dilSekme"></button><button type="button" id="fragSekme"><span class="yt" aria-hidden="true">▶</span>Fragman</button></div>
-      <div class="kaynakCubugu"><div id="sekmeler" role="group" aria-label="Oynatıcı seç"></div>
+      <div class="kaynakCubugu">
         <button type="button" id="sinemaBtn" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M7 21h10"/></svg><span id="sinemaYazi">Sinema Modu</span></button>
       </div>
     </div>
@@ -349,6 +390,11 @@ button.aktif,button.sil,.slayt,.ok,.kapak,.rozet,.yanListe .im{color:#fff}
       <div class="cerceve" id="oynatici" style="width:100%"></div>
       <button class="kapak" id="kapak" aria-label="Oynat"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="oynatRenk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd36b"/><stop offset=".5" stop-color="#ff6a2b"/><stop offset="1" stop-color="#c2334d"/></linearGradient></defs><path d="M24 12 88 50 24 88Z" fill="url(#oynatRenk)" stroke="url(#oynatRenk)" stroke-width="12" stroke-linejoin="round"/></svg></button>
     </div>
+    <div class="oynAlt" id="oynAlt">
+      <div class="grup"><select id="kaynakSec" aria-label="Oynatıcı seç"></select><button type="button" id="tekPart">Tek Part</button></div>
+      <button type="button" id="hataBtn">✕ Hata Bildir</button>
+    </div>
+    <div id="hataListesi" hidden></div>
     <div class="duzen">
     <div>
     <div class="bilgiUst"><h2 id="baslik"></h2><a id="imdbRozet" target="_blank" rel="noopener" hidden><span>IMDb</span><b id="imdbDeger"></b></a></div>
@@ -487,6 +533,10 @@ button.aktif,button.sil,.slayt,.ok,.kapak,.rozet,.yanListe .im{color:#fff}
     <fieldset><legend>1. Video linkleri</legend>
       <label>Film linki (YouTube, Vimeo, archive.org, embed ya da .mp4) <input name="film_link"></label>
       <label>Fragman linki <input name="fragman_link"></label>
+      <label>Film linkinin dili <select name="ana_dil"><option value="">Belirtilmedi</option><option value="dublaj">TR Dublaj</option><option value="altyazi">TR Altyazı</option><option value="orijinal">Orijinal</option></select></label>
+      <label>Altyazı dosyası (.srt ya da .vtt) <input type="file" id="altyaziDosya" accept=".srt,.vtt"></label>
+      <p class="soluk" id="altyaziDurum"></p>
+      <button type="button" id="altyaziSil" hidden>Altyazıyı kaldır</button>
       <button type="button" id="otoDoldur">✨ Linkten otomatik doldur</button>
       <p class="soluk" id="otoBilgi" role="status">Linki yapıştırınca boş alanlar kendiliğinden doldurulur.</p>
     </fieldset>
@@ -540,7 +590,7 @@ button.aktif,button.sil,.slayt,.ok,.kapak,.rozet,.yanListe .im{color:#fff}
     </fieldset>
 
     <fieldset><legend>6. Alternatif kaynaklar</legend>
-      <p class="soluk">İsim + embed, iframe ya da .mp4 linki</p>
+      <p class="soluk">İsim + link + dil (örneğin dublajlı ve altyazılı ayrı videolar)</p>
       <div id="altSatirlar"></div>
       <button type="button" id="altEkle">+ Alternatif Ekle</button>
     </fieldset>
@@ -572,7 +622,7 @@ button.aktif,button.sil,.slayt,.ok,.kapak,.rozet,.yanListe .im{color:#fff}
 </dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/plyr@3.8.5/dist/plyr.min.js"></script>
-<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><symbol id="s-play" viewBox="0 0 24 24"><path d="M5 2l17 10L5 22z" fill="currentColor"/></symbol><symbol id="s-pause" viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z" fill="currentColor"/></symbol><symbol id="s-rewind" viewBox="0 0 24 24"><path d="M7 6h14v14h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M1 6l7-5v10z" fill="currentColor"/><text x="1" y="22" font-size="10.5" font-weight="700" font-family="Arial,sans-serif" fill="currentColor">10</text></symbol><symbol id="s-fast-forward" viewBox="0 0 24 24"><path d="M17 6H3v14h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M23 6l-7-5v10z" fill="currentColor"/><text x="11" y="22" font-size="10.5" font-weight="700" font-family="Arial,sans-serif" fill="currentColor">10</text></symbol><symbol id="s-volume" viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol><symbol id="s-muted" viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2z" fill="currentColor"/><path d="M15 9l6 6M21 9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol><symbol id="s-settings" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M10 1h4l.5 3 1.7.7 2.5-1.8 2.8 2.8-1.8 2.5.7 1.7 3 .5v4l-3 .5-.7 1.7 1.8 2.5-2.8 2.8-2.5-1.8-1.7.7-.5 3h-4l-.5-3-1.7-.7-2.5 1.8-2.8-2.8 1.8-2.5-.7-1.7-3-.5v-4l3-.5.7-1.7-1.8-2.5 2.8-2.8 2.5 1.8 1.7-.7zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></symbol><symbol id="s-pip" viewBox="0 0 24 24"><path d="M9 19H2V4h20v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 13h11v8H12z" fill="currentColor"/><path d="M5 7l6 5M11.500 8v4.500H7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol><symbol id="s-airplay" viewBox="0 0 24 24"><path d="M6 17H3V4h18v13h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 14l6 7H6z" fill="currentColor"/></symbol><symbol id="s-enter-fullscreen" viewBox="0 0 24 24"><path d="M13 3h8v8l-3-3-4 4-2-2 4-4zM11 21H3v-8l3 3 4-4 2 2-4 4z" fill="currentColor"/></symbol><symbol id="s-exit-fullscreen" viewBox="0 0 24 24"><path d="M12 4l3 3 4-4 2 2-4 4 3 3h-8zM12 20l-3-3-4 4-2-2 4-4-3-3h8z" fill="currentColor"/></symbol></svg>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><symbol id="s-play" viewBox="0 0 24 24"><path d="M5 2l17 10L5 22z" fill="currentColor"/></symbol><symbol id="s-pause" viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z" fill="currentColor"/></symbol><symbol id="s-rewind" viewBox="0 0 24 24"><path d="M12 4a9.5 9.5 0 1 1-8.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M13 0v8L7 4z" fill="currentColor"/><text x="12" y="17" text-anchor="middle" font-size="8.5" font-weight="700" font-family="Arial,sans-serif" fill="currentColor">10</text></symbol><symbol id="s-fast-forward" viewBox="0 0 24 24"><path d="M12 4a9.5 9.5 0 1 0 8.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M11 0v8l6-4z" fill="currentColor"/><text x="12" y="17" text-anchor="middle" font-size="8.5" font-weight="700" font-family="Arial,sans-serif" fill="currentColor">10</text></symbol><symbol id="s-volume" viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2z" fill="currentColor"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="s-muted" viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2z" fill="currentColor"/><path d="M15 9l6 6M21 9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol><symbol id="s-kulaklik" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M3 13h5v9H5a2 2 0 0 1-2-2zM16 13h5v7a2 2 0 0 1-2 2h-3z" fill="currentColor"/></symbol><symbol id="s-cc" viewBox="0 0 24 24"><rect x="1.5" y="4" width="21" height="16" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><text x="12" y="15.500" text-anchor="middle" font-size="9.500" font-weight="700" font-family="Arial,sans-serif" fill="currentColor">CC</text></symbol><symbol id="s-settings" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M10 1h4l.5 3 1.7.7 2.5-1.8 2.8 2.8-1.8 2.5.7 1.7 3 .5v4l-3 .5-.7 1.7 1.8 2.5-2.8 2.8-2.5-1.8-1.7.7-.5 3h-4l-.5-3-1.7-.7-2.5 1.8-2.8-2.8 1.8-2.5-.7-1.7-3-.5v-4l3-.5.7-1.7-1.8-2.5 2.8-2.8 2.5 1.8 1.7-.7zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></symbol><symbol id="s-pip" viewBox="0 0 24 24"><path d="M9 19H2V4h20v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 13h11v8H12z" fill="currentColor"/><path d="M5 7l6 5M11.500 8v4.500H7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol><symbol id="s-airplay" viewBox="0 0 24 24"><path d="M6 17H3V4h18v13h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 14l6 7H6z" fill="currentColor"/></symbol><symbol id="s-enter-fullscreen" viewBox="0 0 24 24"><path d="M13 3h8v8l-3-3-4 4-2-2 4-4zM11 21H3v-8l3 3 4-4 2 2-4 4z" fill="currentColor"/></symbol><symbol id="s-exit-fullscreen" viewBox="0 0 24 24"><path d="M12 4l3 3 4-4 2 2-4 4 3 3h-8zM12 20l-3-3-4 4-2-2 4-4-3-3h8z" fill="currentColor"/></symbol></svg>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const db = supabase.createClient(
@@ -640,19 +690,126 @@ function oynat(adres){
 
 function kaynaklar(f){
   return [
-    { ad:"Film", link:f.film_link },
+    { ad:"Film", link:f.film_link, dil:f.ana_dil },
     ...(Array.isArray(f.alternatifler) ? f.alternatifler : []),
     { ad:"Fragman", link:f.fragman_link }
   ].filter(k => k.link);
 }
 
-function sec(sira){
+const DIL_ADI = { dublaj:"TR Dublaj", altyazi:"TR Altyazı", orijinal:"Orijinal" };
+let calanSira = 0, altSatirlari = [], altAcik = false, altFilm = null;
+
+function sec(sira, zaman){
   const k = kaynaklar(secili)[sira];
+  calanSira = sira;
   kaynakCiz(secili, sira);
   $("kapak").hidden = true;
   oynat(k ? k.link : "");
+  oynaticiEkleri();
   if(k && (k.ad !== "Fragman" || kaynaklar(secili).length === 1)) izlenmeSay(secili);
-  if(plyr){ const p = plyr.play(); if(p && p.catch) p.catch(() => {}); }
+  if(plyr){
+    const oyn = plyr, video = $("oynatici").querySelector("video");
+    if(zaman && video) video.addEventListener("canplay", () => { if(plyr === oyn) video.currentTime = zaman; }, { once:true });
+    const p = plyr.play(); if(p && p.catch) p.catch(() => {});
+  }
+}
+
+/* Her dil için ilk kaynağın sırası */
+function dilSecenekleri(f){
+  const liste = kaynaklar(f);
+  return Object.keys(DIL_ADI)
+    .map(dil => ({ dil, sira:liste.findIndex(k => k.ad !== "Fragman" && k.dil === dil) }))
+    .filter(x => x.sira >= 0);
+}
+function dileGec(sira){
+  const video = $("oynatici").querySelector("video");
+  sec(sira, video ? video.currentTime : 0);
+}
+function dilDugmeleri(){
+  const simdiki = kaynaklar(secili)[calanSira];
+  return dilSecenekleri(secili).map(x => {
+    const d = el("button", DIL_ADI[x.dil], simdiki && simdiki.dil === x.dil ? "secik" : "");
+    d.type = "button";
+    d.onclick = e => { e.stopPropagation(); if(!simdiki || simdiki.dil !== x.dil) dileGec(x.sira); };
+    return d;
+  });
+}
+
+/* Sağ üstteki kutular ve oynatıcıdaki kulaklık / CC düğmeleri */
+function oynaticiEkleri(){
+  const simdiki = kaynaklar(secili)[calanSira];
+  if(!simdiki) return;
+  const video = $("oynatici").querySelector("video");
+  const kap = plyr ? plyr.elements.container : $("oynatici");
+  const ust = el("div", null, "ustKatman");
+  if(simdiki.ad !== "Fragman") ust.append(...dilDugmeleri());
+  kap.append(ust);
+  if(!video) return;
+  video.addEventListener("loadedmetadata", () => {
+    if(!video.videoHeight) return;
+    const k = el("div", "Kalite:", "kal");
+    k.append(el("b", video.videoHeight + "p"));
+    ust.prepend(k);
+  }, { once:true });
+  if(!plyr) return;
+
+  const yazi = el("div", null, "altyaziKatman"), ic = el("span");
+  ic.hidden = true; yazi.append(ic); kap.append(yazi);
+  video.addEventListener("timeupdate", () => {
+    const t = video.currentTime;
+    const metin = altAcik && simdiki.ad !== "Fragman" ? altSatirlari.filter(c => t >= c.bas && t <= c.son).map(c => c.metin).join("\n") : "";
+    ic.textContent = metin; ic.hidden = !metin;
+  });
+
+  const ayar = plyr.elements.controls && plyr.elements.controls.querySelector(".plyr__menu");
+  if(!ayar) return;
+  const dugme = (ad, etiket) => {
+    const d = el("button", null, "plyr__controls__item plyr__control");
+    d.type = "button"; d.dataset.plyr = ad === "cc" ? "cc" : "dil";
+    d.title = etiket; d.setAttribute("aria-label", etiket);
+    d.innerHTML = '<svg aria-hidden="true" focusable="false"><use href="#s-' + ad + '"></use></svg>';
+    ayar.before(d);
+    return d;
+  };
+  const menu = el("div", null, "oynMenu"); menu.hidden = true; kap.append(menu);
+  const goster = (...icerik) => { menu.replaceChildren(...icerik); menu.hidden = false; };
+  const kulak = dugme("kulaklik", "Dil seç"), cc = dugme("cc", "Altyazı");
+  kulak.classList.toggle("pasif", dilSecenekleri(secili).length < 2);
+  kulak.onclick = () => {
+    if(!menu.hidden){ menu.hidden = true; return; }
+    const d = dilDugmeleri();
+    goster(...(d.length ? d : [el("p", "Bu filmde başka dil seçeneği yok.")]));
+  };
+  const ccDurum = () => { cc.classList.toggle("pasif", !altSatirlari.length); cc.classList.toggle("acik", altAcik && !!altSatirlari.length); };
+  cc.onclick = () => {
+    if(!altSatirlari.length){ if(menu.hidden) goster(el("p", "Bu filmde altyazı yok.")); else menu.hidden = true; return; }
+    menu.hidden = true; altAcik = !altAcik; ccDurum();
+    video.dispatchEvent(new Event("timeupdate"));
+  };
+  cc.ccDurum = ccDurum;
+  ccDurum();
+  video.addEventListener("play", () => menu.hidden = true);
+}
+
+/* .srt / .vtt metnini satırlara ayırır */
+function altyaziCoz(metin){
+  const sn = x => x.trim().replace(",", ".").split(":").reduce((t, p) => t * 60 + parseFloat(p), 0);
+  return String(metin || "").replace(/\r/g, "").split(/\n{2,}/).map(blok => {
+    const satirlar = blok.split("\n"), i = satirlar.findIndex(x => x.includes("-->"));
+    if(i < 0) return null;
+    const [bas, son] = satirlar[i].split("-->");
+    return { bas:sn(bas), son:sn(son.trim().split(/\s+/)[0]), metin:satirlar.slice(i + 1).join("\n").replace(/<[^>]*>|\{[^}]*\}/g, "") };
+  }).filter(c => c && c.metin && c.son > c.bas);
+}
+async function altyaziGetir(id){
+  altFilm = id; altSatirlari = []; altAcik = false;
+  const { data } = await db.from("altyazilar").select("metin").eq("film_id", id);
+  if(altFilm !== id) return;
+  altSatirlari = altyaziCoz(data && data[0] && data[0].metin);
+  const k = secili && kaynaklar(secili)[calanSira];
+  altAcik = !!altSatirlari.length && !!k && k.dil === "altyazi";
+  const cc = $("oynatici").querySelector('[data-plyr="cc"]');
+  if(cc) cc.ccDurum();
 }
 
 function oynaticiAdi(link){
@@ -679,16 +836,23 @@ function kaynakCiz(f, sira){
   frag.classList.toggle("secik", fragmanda);
   film.onclick = () => sec(0);
   frag.onclick = () => sec(fragSira);
-  $("sekmeler").replaceChildren(...liste.map((k, i) => ({ k, i })).filter(x => (x.k.ad === "Fragman") === fragmanda).map(({ k, i }) => {
-    const d = el("button", k.ad === "Film" || k.ad === "Fragman" ? oynaticiAdi(k.link) : k.ad, i === sira ? "aktif" : "");
-    d.type = "button";
-    d.onclick = () => sec(i);
-    return d;
+  const dil_ = liste[sira] && liste[sira].dil;
+  const secenekler = liste.map((k, i) => ({ k, i })).filter(x => (x.k.ad === "Fragman") === fragmanda && (!dil_ || !x.k.dil || x.k.dil === dil_));
+  $("kaynakSec").replaceChildren(...secenekler.map(({ k, i }) => {
+    const o = el("option", k.ad === "Film" || k.ad === "Fragman" ? oynaticiAdi(k.link) : k.ad);
+    o.value = i; o.selected = i === sira;
+    return o;
   }));
+  $("kaynakSec").onchange = () => dileGec(Number($("kaynakSec").value));
+  $("tekPart").onclick = () => sec(Number($("kaynakSec").value));
+  $("oynAlt").hidden = !liste.length;
   $("kaynakAlani").hidden = !liste.length;
 }
 
 function oynaticiyiKur(f){
+  calanSira = 0;
+  altyaziGetir(f.id);
+  hatalariCiz(f);
   kaynakCiz(f, 0);
   plyrKapat();
   $("oynatici").replaceChildren();
@@ -1186,11 +1350,15 @@ function altSatirEkle(k = {}){
   ad.placeholder = "İsim (VidMoly)"; ad.value = k.ad || "";
   link.placeholder = "Link ya da iframe kodu"; link.value = k.link || "";
   sil.type = "button"; sil.setAttribute("aria-label", "Alternatifi sil");
+  const dil = document.createElement("select");
+  dil.setAttribute("aria-label", "Dil");
+  [["","Dil"],["dublaj","TR Dublaj"],["altyazi","TR Altyazı"],["orijinal","Orijinal"]].forEach(([deger, yazi]) => { const o = el("option", yazi); o.value = deger; dil.append(o); });
+  dil.value = k.dil || "";
   sil.onclick = async () => {
     if((ad.value.trim() || link.value.trim()) && !await silSor("Bu alternatif kaynak silinsin mi?")) return;
     satir.remove();
   };
-  satir.append(ad, link, sil);
+  satir.append(ad, link, dil, sil);
   $("altSatirlar").append(satir);
 }
 
@@ -1373,10 +1541,13 @@ function formAc(film){
   form.reset();
   $("altSatirlar").replaceChildren();
   (film && film.alternatifler || []).forEach(altSatirEkle);
+  yeniAltyazi = null;
+  $("altyaziDurum").textContent = film && altFilm === film.id && altSatirlari.length ? "Kayıtlı altyazı var (" + altSatirlari.length + " satır)." : "";
+  $("altyaziSil").hidden = !(film && altFilm === film.id && altSatirlari.length);
   form.dataset.id = film ? film.id : "";
   $("formBaslik").textContent = film ? "Filmi düzenle" : "Yeni film";
   $("filmHata").textContent = "";
-  if(film) for(const alan of ["ad","yil","yonetmen","ozet","tur","sure","orijinal_ad","ulke","dil","kalite","seri","imdb_puan","imdb_link","kapak","poster","film_link","fragman_link"]) form.elements[alan].value = film[alan] ?? "";
+  if(film) for(const alan of ["ad","yil","yonetmen","ozet","tur","sure","orijinal_ad","ulke","dil","kalite","seri","imdb_puan","imdb_link","kapak","poster","film_link","fragman_link","ana_dil"]) form.elements[alan].value = film[alan] ?? "";
   if(film) form.elements.oyuncular.value = (film.oyuncular || []).join(", ");
   formNo++;
   $("filmBilgi").textContent = "";
@@ -1561,6 +1732,48 @@ $("sinemaBtn").onclick = () => {
 addEventListener("resize", () => { if(document.body.classList.contains("sinema")) sinemaModu(true); });
 addEventListener("keydown", e => { if(e.key === "Escape" && !document.querySelector("dialog[open]") && document.body.classList.contains("sinema")) sinemaModu(false); });
 $("altEkle").onclick = () => altSatirEkle();
+
+$("hataBtn").onclick = () => { $("hataDurum").textContent = ""; $("hataGonder").disabled = false; $("hataPenceresi").showModal(); };
+$("hataKapat").onclick = () => $("hataPenceresi").close();
+$("hataGonder").onclick = async () => {
+  $("hataGonder").disabled = true;
+  const k = kaynaklar(secili)[calanSira];
+  const neden = $("hataNeden").value + (k ? " (" + (k.ad === "Film" ? oynaticiAdi(k.link) : k.ad) + ")" : "");
+  const { error } = await db.from("hatalar").insert({ film_id:secili.id, neden });
+  $("hataDurum").textContent = error ? "Gönderilemedi, biraz sonra tekrar dene." : "✓ Teşekkürler, bildirimin ulaştı.";
+  if(error) $("hataGonder").disabled = false;
+};
+async function hatalariCiz(f){
+  const kutu = $("hataListesi");
+  kutu.hidden = true;
+  if(!admin) return;
+  const { data } = await db.from("hatalar").select("*").eq("film_id", f.id);
+  if(!secili || secili.id !== f.id || !data || !data.length) return;
+  const temizleBtn = el("button", "Bildirimleri temizle");
+  temizleBtn.type = "button";
+  temizleBtn.onclick = async () => {
+    if(!await silSor("Bu filmin hata bildirimleri silinsin mi?")) return;
+    await db.from("hatalar").delete().eq("film_id", f.id);
+    hatalariCiz(f);
+  };
+  kutu.replaceChildren(el("b", "Hata bildirimleri (" + data.length + ")"), ...data.map(h => el("p", h.neden)), temizleBtn);
+  kutu.hidden = false;
+}
+
+let yeniAltyazi = null;   // null: değişmedi, "": kaldır, metin: yenisi
+$("altyaziDosya").onchange = async e => {
+  const d = e.target.files[0];
+  if(!d) return;
+  const tampon = await d.arrayBuffer();
+  let metin;
+  try{ metin = new TextDecoder("utf-8", { fatal:true }).decode(tampon); }
+  catch(x){ metin = new TextDecoder("windows-1254").decode(tampon); }
+  const n = altyaziCoz(metin).length;
+  if(!n || metin.length > 500000){ $("altyaziDurum").textContent = "Bu dosya altyazı olarak okunamadı."; e.target.value = ""; return; }
+  yeniAltyazi = metin;
+  $("altyaziDurum").textContent = "✓ " + n + " satır hazır. Kaydet'e bas.";
+};
+$("altyaziSil").onclick = () => { yeniAltyazi = ""; $("altyaziDosya").value = ""; $("altyaziDurum").textContent = "Kaydet'e basınca altyazı kaldırılacak."; };
 function temaYaz(){
   const acik = document.documentElement.dataset.tema === "acik";
   $("temaBtn").textContent = acik ? "🌙" : "☀️";
@@ -1656,7 +1869,7 @@ $("filmFormu").onsubmit = async e => {
     fragman_link: temizle(v("fragman_link")),
     alternatifler: [...$("altSatirlar").children].map((satir, i) => {
       const [ad, link] = satir.querySelectorAll("input");
-      return { ad: ad.value.trim() || "Alternatif " + (i + 1), link: temizle(link.value) };
+      return { ad: ad.value.trim() || "Alternatif " + (i + 1), link: temizle(link.value), dil: satir.querySelector("select").value };
     }).filter(k => k.link)
   };
   if(filmler.some(f => "oneri" in f) || form.elements.oneri.checked) film.oneri = form.elements.oneri.checked;
@@ -1667,12 +1880,19 @@ $("filmFormu").onsubmit = async e => {
   if(filmler.some(f => "imdb_puan" in f) || imdbPuan) film.imdb_puan = imdbPuan;
   if(filmler.some(f => "imdb_link" in f) || imdbLink) film.imdb_link = imdbLink;
   if(filmler.some(f => "kapak" in f) || v("kapak")) film.kapak = temizle(v("kapak"));
+  if(filmler.some(f => "ana_dil" in f) || v("ana_dil")) film.ana_dil = v("ana_dil");
   const id = form.dataset.id;
   const sorgu = id ? db.from("filmler").update(film).eq("id", id) : db.from("filmler").insert(film);
   dugmeler.forEach(d => d.disabled = true);
   const { data, error } = await sorgu.select();
   dugmeler.forEach(d => d.disabled = false);
   if(error || !data.length){ $("filmHata").textContent = "Kaydedilemedi: " + (error ? error.message : "yetki yok"); return; }
+  if(yeniAltyazi !== null){
+    const t = db.from("altyazilar");
+    const sonuc = await (yeniAltyazi ? t.upsert({ film_id:data[0].id, metin:yeniAltyazi }) : t.delete().eq("film_id", data[0].id));
+    if(sonuc.error){ form.dataset.id = data[0].id; $("filmHata").textContent = "Film kaydedildi ama altyazı kaydedilemedi: " + sonuc.error.message; await yukle(); return; }
+    yeniAltyazi = null; gosterilen = "";
+  }
   if(yeniEkle){
     await yukle();
     formAc(null);
