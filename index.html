@@ -190,7 +190,17 @@ body.sinema .sahne,body.sinema #sinemaBtn{position:relative;z-index:41}
 #kisiFotolar{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
 #kisiFotolar button{padding:0;background:var(--buton);aspect-ratio:2/3;overflow:hidden;border-radius:8px}
 #kisiFotolar img{width:100%;height:100%;object-fit:cover;display:block}
-#fotoPenceresi{width:auto;max-width:94vw;text-align:center;padding:10px}
+#fotoPenceresi{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:transparent;overflow:hidden}
+#fotoPenceresi[open]{display:grid;place-items:center}
+#fotoPenceresi::backdrop{background:#000e}
+#fotoPenceresi #buyukFoto{width:auto;height:auto;max-width:min(88vw,1100px);max-height:82vh;border-radius:12px;display:block;margin:0;touch-action:pan-y;user-select:none}
+#fotoSira{position:absolute;top:18px;left:16px;background:#ffffff1f;color:#fff;border-radius:20px;padding:6px 14px;font-size:14px;font-weight:700}
+#fotoPenceresi .gd{position:absolute;width:46px;height:46px;border-radius:50%;padding:0;display:grid;place-items:center;background:#ffffff1f;color:#fff}
+#fotoPenceresi .gd:hover{background:var(--vurgu)}
+#fotoPenceresi .gd[hidden]{display:none}
+#fotoPenceresi .gd svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#fotoKapat{top:14px;right:16px}#fotoOnceki{left:18px;top:calc(50% - 23px)}#fotoSonraki{right:18px;top:calc(50% - 23px)}
+@media(max-width:640px){#fotoOnceki{left:8px;top:auto!important;bottom:18px}#fotoSonraki{right:8px;top:auto!important;bottom:18px}#fotoPenceresi #buyukFoto{max-width:94vw;max-height:74vh}}
 #buyukFoto{display:block;max-width:100%;max-height:78vh;margin:0 auto 8px}
 .bilgiUst{display:flex;align-items:center;justify-content:space-between;gap:12px}
 #imdbRozet{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--metin);white-space:nowrap}
@@ -637,7 +647,13 @@ button.aktif,button.sil,.slayt,.ok,.kapak,.rozet,.yanListe .im{color:#fff}
   </form>
 </dialog>
 
-<dialog id="fotoPenceresi" aria-label="Fotoğraf"><img id="buyukFoto" alt=""><button type="button" data-kapat>Kapat</button></dialog>
+<dialog id="fotoPenceresi" aria-label="Fotoğraf galerisi">
+  <span id="fotoSira"></span>
+  <button type="button" id="fotoKapat" class="gd" aria-label="Kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <button type="button" id="fotoOnceki" class="gd" aria-label="Önceki fotoğraf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <img id="buyukFoto" alt="">
+  <button type="button" id="fotoSonraki" class="gd" aria-label="Sonraki fotoğraf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+</dialog>
 
 <dialog id="kisiPenceresi">
   <form id="kisiFormu">
@@ -1677,7 +1693,7 @@ function kisiSayfasi(ad){
     const d = el("button"); d.type = "button"; d.setAttribute("aria-label", "Fotoğrafı büyüt");
     const r = el("img"); r.src = adres; r.alt = ""; r.onerror = () => d.remove();
     d.append(r);
-    d.onclick = () => { $("buyukFoto").src = adres; $("fotoPenceresi").showModal(); };
+    d.onclick = () => galeriAc(adres);
     return d;
   }));
 
@@ -1750,7 +1766,36 @@ $("kyorumFormu").onsubmit = async e => {
   form.reset();
   kisiYorumlari();
 };
+let galeri = [], galeriNo = 0;
+function galeriGoster(no){
+  galeriNo = (no + galeri.length) % galeri.length;
+  $("buyukFoto").src = galeri[galeriNo];
+  $("fotoSira").textContent = (galeriNo + 1) + " / " + galeri.length;
+  $("fotoOnceki").hidden = $("fotoSonraki").hidden = galeri.length < 2;
+}
+function galeriAc(adres){
+  /* Açılmayan resimler listeden düşmüş olur; sıra ekranda görünenlerden alınır */
+  galeri = [...document.querySelectorAll("#kisiFotolar img")].map(r => r.getAttribute("src"));
+  galeriGoster(Math.max(0, galeri.indexOf(adres)));
+  $("fotoPenceresi").showModal();
+}
+$("fotoKapat").onclick = () => $("fotoPenceresi").close();
+$("fotoOnceki").onclick = () => galeriGoster(galeriNo - 1);
+$("fotoSonraki").onclick = () => galeriGoster(galeriNo + 1);
 $("fotoPenceresi").onclick = e => { if(e.target === $("fotoPenceresi")) $("fotoPenceresi").close(); };
+$("fotoPenceresi").onkeydown = e => {
+  if(e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+  e.preventDefault();
+  galeriGoster(galeriNo + (e.key === "ArrowLeft" ? -1 : 1));
+};
+let kaydirmaBasi = null;
+$("fotoPenceresi").ontouchstart = e => { kaydirmaBasi = e.touches.length === 1 ? e.touches[0].clientX : null; };
+$("fotoPenceresi").ontouchend = e => {
+  if(kaydirmaBasi === null || galeri.length < 2) return;
+  const fark = e.changedTouches[0].clientX - kaydirmaBasi;
+  kaydirmaBasi = null;
+  if(Math.abs(fark) > 50) galeriGoster(galeriNo + (fark < 0 ? 1 : -1));
+};
 
 function kisiFormAc(kayit, tur, eskiAd){
   const form = $("kisiFormu");
