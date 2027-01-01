@@ -298,6 +298,8 @@ header{position:relative;z-index:5}
 .eylem{display:flex;gap:6px;justify-content:flex-end;padding:0 10px 10px}
 .eylem button{padding:5px 12px}
 @media(max-width:900px){.duzen{grid-template-columns:minmax(0,1fr)}}
+/* Geniş ekranda "Hata Bildir" sağ sütunun üstünde durur, film bilgileri oynatıcının hemen altından başlar */
+@media(min-width:901px){.oynAlt{height:0;align-items:flex-start;flex-wrap:nowrap;margin:10px 0 0}.oynAlt ~ .duzen > aside{padding-top:54px}.oynAlt ~ .duzen .bilgiUst{margin-top:12px}#hataListesi:not([hidden]){margin-top:56px}}
 @media(max-width:640px){.duzen .kunye{grid-template-columns:1fr}}
 #filmPenceresi{width:min(860px,96vw);max-height:92vh;padding-bottom:0}
 #filmPenceresi fieldset{border:1px solid var(--cizgi);border-radius:10px;padding:12px 14px;margin:0 0 14px;min-width:0}
