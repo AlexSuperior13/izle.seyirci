@@ -80,9 +80,6 @@ header nav #yilBtn.aktif{border-bottom-color:#fff;font-weight:700}
 .cerceve .plyr__controls .plyr__volume:hover input,.cerceve .plyr__controls .plyr__volume:focus-within input{width:80px;opacity:1}
 .oynAlt{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 0 14px}
 .oynAlt[hidden]{display:none}
-.oynAlt .grup{display:flex}
-.oynAlt select{width:auto;min-width:160px;margin:0;border-radius:6px 0 0 6px;border:1px solid var(--vurgu);background:var(--kutu);color:var(--metin);padding:10px 12px;font-weight:700}
-.oynAlt #tekPart{border-radius:0 6px 6px 0;background:var(--vurgu);color:#fff;padding:10px 20px}
 .oynAlt #hataBtn{margin-left:auto;background:var(--kutu);color:var(--metin);border:1px solid var(--vurgu);font-weight:700}
 #hataListesi{margin:0 0 14px;padding:10px 14px;border:1px dashed var(--vurgu);border-radius:8px}
 #hataListesi[hidden]{display:none}
@@ -101,9 +98,6 @@ header nav #yilBtn.aktif{border-bottom-color:#fff;font-weight:700}
 .kunyeSag{min-width:0}
 #ozet{margin-top:0;line-height:1.6}
 .puanSatiri{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:14px 0}
-#fragmanBtn{display:flex;align-items:center;gap:12px;border-radius:40px;padding:6px 22px 6px 6px}
-#fragmanBtn:disabled{opacity:.55;cursor:default}
-.fragResim{width:46px;height:46px;border-radius:50%;background:#555 center/cover;display:grid;place-items:center;color:#fff;text-shadow:0 0 6px #000}
 #bilgiTablo{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px 10px;margin:0 0 6px}
 #bilgiTablo dt{font-weight:700;color:var(--metin);font-size:15px;margin:0}
 #bilgiTablo dd{margin:0;display:flex;flex-wrap:wrap;gap:8px;color:var(--soluk)}
@@ -382,7 +376,7 @@ button.aktif,button.sil,.slayt,.ok,.kapak,.rozet,.yanListe .im{color:#fff}
 </dialog>
     <div id="kaynakAlani">
       <div class="ustSekmeler"><button type="button" id="dilSekme"></button><button type="button" id="fragSekme"><span class="yt" aria-hidden="true">▶</span>Fragman</button></div>
-      <div class="kaynakCubugu">
+      <div class="kaynakCubugu"><div id="sekmeler" role="group" aria-label="Oynatıcı seç"></div>
         <button type="button" id="sinemaBtn" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21.500h4M12 2.500a6.500 6.500 0 0 0-3.500 12c.8.6.8 1.500.8 1.500h5.400s0-.9.8-1.500a6.500 6.500 0 0 0-3.500-12z"/></svg><span id="sinemaYazi">Sinema Modu</span></button>
       </div>
     </div>
@@ -391,7 +385,6 @@ button.aktif,button.sil,.slayt,.ok,.kapak,.rozet,.yanListe .im{color:#fff}
       <button class="kapak" id="kapak" aria-label="Oynat"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="oynatRenk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd36b"/><stop offset=".5" stop-color="#ff6a2b"/><stop offset="1" stop-color="#c2334d"/></linearGradient></defs><path d="M24 12 88 50 24 88Z" fill="url(#oynatRenk)" stroke="url(#oynatRenk)" stroke-width="12" stroke-linejoin="round"/></svg></button>
     </div>
     <div class="oynAlt" id="oynAlt">
-      <div class="grup"><select id="kaynakSec" aria-label="Oynatıcı seç"></select><button type="button" id="tekPart">Tek Part</button></div>
       <button type="button" id="hataBtn">✕ Hata Bildir</button>
     </div>
     <div id="hataListesi" hidden></div>
@@ -409,7 +402,6 @@ button.aktif,button.sil,.slayt,.ok,.kapak,.rozet,.yanListe .im{color:#fff}
         <p id="ozet"></p>
         <div class="puanSatiri">
           <a id="imdbRozet" target="_blank" rel="noopener" hidden><span>IMDb</span><div><small>IMDb Puanı</small><b id="imdbDeger"></b> <small>/ 10</small></div></a>
-          <button id="fragmanBtn"><span class="fragResim" id="fragResim" aria-hidden="true">▶</span><span id="fragYazi">Fragman</span></button>
           <button id="begenBtn"></button>
         </div>
         <dl id="bilgiTablo"></dl>
@@ -838,13 +830,12 @@ function kaynakCiz(f, sira){
   frag.onclick = () => sec(fragSira);
   const dil_ = liste[sira] && liste[sira].dil;
   const secenekler = liste.map((k, i) => ({ k, i })).filter(x => (x.k.ad === "Fragman") === fragmanda && (!dil_ || !x.k.dil || x.k.dil === dil_));
-  $("kaynakSec").replaceChildren(...secenekler.map(({ k, i }) => {
-    const o = el("option", k.ad === "Film" || k.ad === "Fragman" ? oynaticiAdi(k.link) : k.ad);
-    o.value = i; o.selected = i === sira;
-    return o;
+  $("sekmeler").replaceChildren(...secenekler.map(({ k, i }) => {
+    const d = el("button", k.ad === "Film" || k.ad === "Fragman" ? oynaticiAdi(k.link) : k.ad, i === sira ? "aktif" : "");
+    d.type = "button";
+    d.onclick = () => dileGec(i);
+    return d;
   }));
-  $("kaynakSec").onchange = () => dileGec(Number($("kaynakSec").value));
-  $("tekPart").onclick = () => sec(Number($("kaynakSec").value));
   $("oynAlt").hidden = !liste.length;
   $("kaynakAlani").hidden = !liste.length;
 }
@@ -1129,11 +1120,6 @@ async function tepki(islem){
 }
 
 function detayCiz(f){
-  $("fragmanBtn").disabled = !f.fragman_link;
-  $("fragYazi").textContent = f.fragman_link ? "Fragman" : "Fragman yok";
-  const fyt = temizle(f.fragman_link).match(/youtube\.com\/embed\/([\w-]{11})/);
-  const fresim = fyt ? "https://img.youtube.com/vi/" + fyt[1] + "/hqdefault.jpg" : temizle(f.kapak) || temizle(f.poster);
-  $("fragResim").style.backgroundImage = fresim ? 'url("' + encodeURI(fresim) + '")' : "none";
   $("baslik").textContent = f.ad + " Filminin Bilgileri";
   $("izleAd").textContent = f.ad;
   $("izleYil").textContent = f.yil ? "(" + f.yil + ")" : "";
@@ -1793,7 +1779,6 @@ $("oyuncuSec").onchange = e => {
   e.target.value = "";
 };
 $("oyuncuSec").onkeydown = e => { if(e.key === "Enter"){ e.preventDefault(); e.target.onchange(e); } };
-$("fragmanBtn").onclick = () => { sec(secili.fragman_link ? kaynaklar(secili).length - 1 : -1); $("oynatici").scrollIntoView({ behavior:"smooth", block:"center" }); };
 $("ekleBtn").onclick = () => formAc(null);
 $("duzenleBtn").onclick = () => formAc(secili);
 
