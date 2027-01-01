@@ -120,8 +120,11 @@ header nav #yilBtn.aktif{border-bottom-color:#fff;font-weight:700}
 #sinemaBtn svg{width:24px;height:24px;fill:none;stroke:var(--altin);stroke-width:1.8}
 #sinemaBtn[aria-pressed="true"]{background:var(--vurgu);color:#fff}
 #sinemaBtn[aria-pressed="true"] svg{stroke:#fff}
-body.sinema{overflow-x:clip;--en:max(100%,min(1500px,100vw - var(--kaydirma,0px) - 32px,(100vh - 110px) * 16 / 9))}
-body.sinema .sahne,body.sinema #kaynakAlani,body.sinema .oynAlt{width:var(--en);margin-left:calc((100% - var(--en)) / 2)}
+/* Sinema modu: ışıklar kapanır, yalnızca oynatıcı ve düğme aydınlık kalır */
+#karartma{position:fixed;inset:0;z-index:40;background:#000;opacity:0;visibility:hidden;transition:opacity .45s,visibility .45s;cursor:pointer}
+body.sinema #karartma{opacity:.9;visibility:visible}
+body.sinema .sahne,body.sinema #sinemaBtn{position:relative;z-index:41}
+@media(prefers-reduced-motion:reduce){#karartma{transition:none}}
 .islemler{display:grid;gap:8px}
 .islemler>button{width:100%;padding:11px}
 #paylasMenu{display:grid;gap:4px;background:var(--kutu);border:1px solid var(--cizgi);border-radius:8px;padding:6px}
@@ -380,7 +383,7 @@ button.aktif,button.sil,.slayt,.ok,.kapak,.rozet,.yanListe .im{color:#fff}
     <div id="kaynakAlani">
       <div class="ustSekmeler"><button type="button" id="dilSekme"></button><button type="button" id="fragSekme"><span class="yt" aria-hidden="true">▶</span>Fragman</button></div>
       <div class="kaynakCubugu">
-        <button type="button" id="sinemaBtn" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M7 21h10"/></svg><span id="sinemaYazi">Sinema Modu</span></button>
+        <button type="button" id="sinemaBtn" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21.500h4M12 2.500a6.500 6.500 0 0 0-3.500 12c.8.6.8 1.500.8 1.500h5.400s0-.9.8-1.500a6.500 6.500 0 0 0-3.500-12z"/></svg><span id="sinemaYazi">Sinema Modu</span></button>
       </div>
     </div>
     <div class="satir sahne">
@@ -1714,17 +1717,14 @@ $("paylasBtn").onclick = async e => {
 };
 $("kapak").onclick = () => sec(0);
 function sinemaModu(acik){
-  document.documentElement.style.setProperty("--kaydirma", (innerWidth - document.documentElement.clientWidth) + "px");
   document.body.classList.toggle("sinema", acik);
-  $("sinemaYazi").textContent = acik ? "Sinema Modundan Çık" : "Sinema Modu";
+  $("sinemaYazi").textContent = acik ? "Işıkları Aç" : "Sinema Modu";
   $("sinemaBtn").setAttribute("aria-pressed", String(acik));
 }
-$("sinemaBtn").onclick = () => {
-  const acik = !document.body.classList.contains("sinema");
-  sinemaModu(acik);
-  if(acik) $("kaynakAlani").scrollIntoView({ behavior:"smooth", block:"start" });
-};
-addEventListener("resize", () => { if(document.body.classList.contains("sinema")) sinemaModu(true); });
+$("sinemaBtn").onclick = () => sinemaModu(!document.body.classList.contains("sinema"));
+const karartma = el("div"); karartma.id = "karartma";
+karartma.onclick = () => sinemaModu(false);
+document.body.append(karartma);
 addEventListener("keydown", e => { if(e.key === "Escape" && !document.querySelector("dialog[open]") && document.body.classList.contains("sinema")) sinemaModu(false); });
 $("altEkle").onclick = () => altSatirEkle();
 
