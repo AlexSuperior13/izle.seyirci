@@ -256,8 +256,14 @@ main{max-width:1150px;margin:auto;padding:24px 16px 60px}
 .sanatciYazi>p{margin:8px 0 0;color:var(--soluk);overflow-wrap:anywhere}
 .sanatciYazi>p.bio{font-size:14px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .sanatciYazi>button{margin-top:10px;font-size:13px;padding:6px 12px}
-#sanatciDaha{display:block;margin:0 auto}
-#sanatciDaha[hidden]{display:none}
+.sayfalar{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:24px 0 8px}
+.sayfalar[hidden]{display:none}
+.sayfalar>*{min-width:42px;height:42px;padding:0 10px;display:grid;place-items:center;border-radius:6px;border:1px solid var(--cizgi);background:transparent;color:var(--metin);font:inherit;font-size:14px;font-weight:700}
+.sayfalar button{cursor:pointer}
+.sayfalar button:hover:not(:disabled){border-color:var(--vurgu)}
+.sayfalar button.secik{background:var(--vurgu);border-color:var(--vurgu);color:#fff}
+.sayfalar button:disabled{opacity:.4;cursor:default}
+.sayfalar span{color:var(--soluk)}
 #sanatciEkle{width:100%;margin-bottom:20px}
 .sanatciDuzen aside h2{font-size:21px;margin:0 0 10px}
 .sanatciDuzen aside>div{margin-bottom:24px}
@@ -265,7 +271,7 @@ main{max-width:1150px;margin:auto;padding:24px 16px 60px}
 .miniFoto{flex:0 0 56px;height:78px;border-radius:5px;overflow:hidden;background:var(--buton);display:grid;place-items:center}
 .mini small{display:block}
 @media(max-width:900px){.sanatciDuzen{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:560px){.sanatci{gap:12px;padding:12px}.sanatciFoto{flex-basis:88px}.sanatciUst h2{font-size:17px}}
+@media(max-width:560px){.sayfalar{gap:4px}.sayfalar>*{min-width:32px;height:36px;padding:0 6px;font-size:13px}.sanatci{gap:12px;padding:12px}.sanatciFoto{flex-basis:88px}.sanatciUst h2{font-size:17px}}
 .bolumBaslik{margin:28px 0 0;border-left:5px solid var(--vurgu);padding-left:12px}
 .izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:18px;margin-top:16px}
 .kart{background:var(--kutu);border-radius:10px;overflow:hidden;text-align:left;padding:0;transition:transform .15s}
@@ -582,7 +588,7 @@ button.aktif,button.sil,.slayt,.ok,.kapak,.rozet,.yanListe .im{color:#fff}
         </form>
         <p class="soluk" id="sanatciSayi" role="status"></p>
         <div id="sanatciListe"></div>
-        <button type="button" id="sanatciDaha">Daha fazla göster</button>
+        <nav id="sanatciSayfalar" class="sayfalar" aria-label="Sayfalar"></nav>
       </div>
       <aside>
         <button type="button" class="ana" id="sanatciEkle"></button>
@@ -1461,7 +1467,33 @@ function ciz(){
 }
 
 /* Oyuncular ve Yönetmenler sayfası: filtre + sıralama */
-let sanatciSinir = 20, sanatciTur = "";
+const SAYFA_BOYU = 20;
+let sanatciSayfa = 1, sanatciTur = "";
+/* 1 2 3 … son biçiminde hangi numaraların görüneceği; 0 = "…" */
+function sayfaNumaralari(simdi, son, genis){
+  const dizi = (a, b) => Array.from({ length:b - a + 1 }, (_, i) => a + i);
+  const uc = genis ? 7 : 3, yan = genis ? 2 : 0;
+  if(son <= uc + 2) return dizi(1, son);
+  if(simdi <= uc - yan) return [...dizi(1, uc), 0, son];
+  if(simdi >= son - uc + yan + 1) return [1, 0, ...dizi(son - uc + 1, son)];
+  return [1, 0, ...dizi(simdi - yan, simdi + yan), 0, son];
+}
+function sayfalarCiz(kutu, simdi, son, git){
+  kutu.hidden = son < 2;
+  const dugme = (yazi, no, ad) => {
+    const d = el("button", yazi);
+    d.type = "button";
+    d.disabled = no < 1 || no > son;
+    if(ad) d.setAttribute("aria-label", ad);
+    if(no === simdi){ d.className = "secik"; d.setAttribute("aria-current", "page"); }
+    d.onclick = () => { if(no !== simdi) git(no); };
+    return d;
+  };
+  kutu.replaceChildren(
+    dugme("‹", simdi - 1, "Önceki sayfa"),
+    ...sayfaNumaralari(simdi, son, innerWidth > 560).map(no => no ? dugme(String(no), no) : el("span", "…")),
+    dugme("›", simdi + 1, "Sonraki sayfa"));
+}
 const ULKE_ADI = { "usa":"ABD", "amerika":"ABD", "amerika birleşik devletleri":"ABD", "united states":"ABD", "turkey":"Türkiye", "turkiye":"Türkiye", "england":"İngiltere", "uk":"İngiltere", "birleşik krallık":"İngiltere", "france":"Fransa", "italy":"İtalya", "germany":"Almanya", "canada":"Kanada" };
 /* Ülke, doğum yerinin son virgülünden sonraki kısımdır: "Sceaux, Fransa" → Fransa */
 function ulkeAdi(yer){
@@ -1542,7 +1574,7 @@ function secenekDoldur(secim, ilk, liste){
 function sanatciCiz(){
   const tur = bolum === "oyuncular" ? "oyuncu" : "yonetmen", cogul = tur === "oyuncu" ? "Oyuncular" : "Yönetmenler";
   const form = $("sanatciSuz"), alan = form.elements;
-  if(sanatciTur !== tur){ sanatciTur = tur; sanatciSinir = 20; form.reset(); alan.ulke.replaceChildren(); alan.onyil.replaceChildren(); }
+  if(sanatciTur !== tur){ sanatciTur = tur; sanatciSayfa = 1; form.reset(); alan.ulke.replaceChildren(); alan.onyil.replaceChildren(); }
   const tumu = sanatcilar(tur);
   $("sanatciYol").textContent = cogul;
   $("sanatciBaslik").textContent = "Tüm " + cogul;
@@ -1560,8 +1592,14 @@ function sanatciCiz(){
   const eksik = tumu.filter(x => !x.kayit?.cinsiyet || !x.ulke || !x.dogum).length;
   if(admin && eksik) yazi += " — " + eksik + " kişide cinsiyet, doğum tarihi ya da doğum yeri eksik; filtrelerde çıkmazlar (bunu yalnız sen görüyorsun).";
   $("sanatciSayi").textContent = yazi;
-  $("sanatciListe").replaceChildren(...uyan.slice(0, sanatciSinir).map(x => sanatciKarti(x, tur)));
-  $("sanatciDaha").hidden = uyan.length <= sanatciSinir;
+  const son = Math.max(1, Math.ceil(uyan.length / SAYFA_BOYU));
+  sanatciSayfa = Math.min(sanatciSayfa, son);
+  const ilk = (sanatciSayfa - 1) * SAYFA_BOYU;
+  $("sanatciListe").replaceChildren(...uyan.slice(ilk, ilk + SAYFA_BOYU).map(x => sanatciKarti(x, tur)));
+  sayfalarCiz($("sanatciSayfalar"), sanatciSayfa, son, no => {
+    sanatciSayfa = no; sanatciCiz();
+    $("sanatciSuz").scrollIntoView({ block:"start" });
+  });
 
   $("sanatciEkle").hidden = !admin;
   $("sanatciEkle").textContent = tur === "oyuncu" ? "+ Oyuncu Ekle" : "+ Yönetmen Ekle";
@@ -1575,10 +1613,9 @@ function sanatciCiz(){
   $("bugunKutu").firstElementChild.textContent = "Bugün Doğan " + cogul;
   $("bugunDogan").replaceChildren(...bugun.map(miniKisi));
 }
-$("sanatciSuz").oninput = () => { sanatciSinir = 20; sanatciCiz(); };
+$("sanatciSuz").oninput = () => { sanatciSayfa = 1; sanatciCiz(); };
 $("sanatciSuz").onsubmit = e => e.preventDefault();
-$("sanatciSuz").onreset = () => setTimeout(() => { sanatciSinir = 20; if(!$("sanatciAlani").hidden) sanatciCiz(); });
-$("sanatciDaha").onclick = () => { sanatciSinir += 20; sanatciCiz(); };
+$("sanatciSuz").onreset = () => setTimeout(() => { sanatciSayfa = 1; if(!$("sanatciAlani").hidden) sanatciCiz(); });
 $("sanatciEkle").onclick = () => kisiFormAc(null, sanatciTur);
 
 async function yukle(){
