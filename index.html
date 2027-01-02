@@ -237,6 +237,35 @@ main{max-width:1150px;margin:auto;padding:24px 16px 60px}
 .kutu h3{font-size:22px;margin-bottom:8px}
 .kutu dt{color:var(--soluk);font-size:13px;margin-top:10px}
 .kutu dd a{color:var(--pembe);text-decoration:none}
+#sanatciBaslik{font-size:clamp(26px,4vw,40px);margin:6px 0 18px}
+.sanatciDuzen{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:28px;align-items:start}
+#sanatciSuz{display:flex;flex-wrap:wrap;gap:10px}
+#sanatciSuz>*{width:auto;margin:0;padding:10px 16px;border-radius:999px;border:1px solid var(--cizgi);font:inherit;font-size:14px;font-weight:700}
+#sanatciSuz select{background:var(--vurgu);color:#fff;border-color:var(--vurgu);cursor:pointer}
+#sanatciSuz option{background:var(--kutu);color:var(--metin)}
+#sanatciSuz input{background:var(--buton);color:var(--metin);font-weight:400;flex:1 1 150px;min-width:0}
+#sanatciSayi{margin:12px 0}
+.sanatci{display:flex;gap:20px;padding:18px;margin-bottom:16px;background:var(--kutu);border:1px solid var(--cizgi);border-radius:10px}
+.sanatciFoto{flex:0 0 150px;aspect-ratio:1;border-radius:6px;overflow:hidden;background:var(--buton);display:grid;place-items:center;font-size:40px;padding:0;align-self:flex-start}
+.sanatciFoto img,.miniFoto img{width:100%;height:100%;object-fit:cover;object-position:top}
+.sanatciYazi{flex:1;min-width:0}
+.sanatciUst{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px}
+.sanatciUst h2{font-size:21px;margin:0}
+.sanatciUst h2 a{color:var(--metin);text-decoration:none}
+.sanatciUst span{font-size:13px;font-weight:700;color:var(--altin);white-space:nowrap}
+.sanatciYazi>p{margin:8px 0 0;color:var(--soluk);overflow-wrap:anywhere}
+.sanatciYazi>p.bio{font-size:14px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.sanatciYazi>button{margin-top:10px;font-size:13px;padding:6px 12px}
+#sanatciDaha{display:block;margin:0 auto}
+#sanatciDaha[hidden]{display:none}
+#sanatciEkle{width:100%;margin-bottom:20px}
+.sanatciDuzen aside h2{font-size:21px;margin:0 0 10px}
+.sanatciDuzen aside>div{margin-bottom:24px}
+.mini{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px;text-decoration:none;color:var(--metin)}
+.miniFoto{flex:0 0 56px;height:78px;border-radius:5px;overflow:hidden;background:var(--buton);display:grid;place-items:center}
+.mini small{display:block}
+@media(max-width:900px){.sanatciDuzen{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.sanatci{gap:12px;padding:12px}.sanatciFoto{flex-basis:88px}.sanatciUst h2{font-size:17px}}
 .bolumBaslik{margin:28px 0 0;border-left:5px solid var(--vurgu);padding-left:12px}
 .izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:18px;margin-top:16px}
 .kart{background:var(--kutu);border-radius:10px;overflow:hidden;text-align:left;padding:0;transition:transform .15s}
@@ -534,6 +563,34 @@ button.aktif,button.sil,.slayt,.ok,.kapak,.rozet,.yanListe .im{color:#fff}
     <button type="button" class="ok sol" aria-label="Önceki">←</button>
     <button type="button" class="ok sag" aria-label="Sonraki">→</button>
   </div>
+  <section id="sanatciAlani" hidden>
+    <div class="yol"><a href="#">Anasayfa</a> › <b id="sanatciYol"></b></div>
+    <h1 id="sanatciBaslik"></h1>
+    <div class="sanatciDuzen">
+      <div>
+        <form id="sanatciSuz" role="search">
+          <input name="ara" type="search" placeholder="İsim ara" aria-label="İsim ara">
+          <select name="sira" aria-label="Sıralama">
+            <option value="populer">Popülerliğe Göre</option><option value="film">Film Sayısına Göre</option>
+            <option value="az">İsme Göre (A→Z)</option><option value="za">İsme Göre (Z→A)</option>
+            <option value="genc">En Genç Önce</option><option value="yasli">En Yaşlı Önce</option>
+          </select>
+          <select name="ulke" aria-label="Ülke"></select>
+          <select name="cinsiyet" aria-label="Cinsiyet"><option value="">Cinsiyet</option><option>Kadın</option><option>Erkek</option></select>
+          <select name="onyil" aria-label="Doğum yılı"></select>
+          <button type="reset">Temizle</button>
+        </form>
+        <p class="soluk" id="sanatciSayi" role="status"></p>
+        <div id="sanatciListe"></div>
+        <button type="button" id="sanatciDaha">Daha fazla göster</button>
+      </div>
+      <aside>
+        <button type="button" class="ana" id="sanatciEkle"></button>
+        <div id="oneCikanKutu"><h2></h2><div id="oneCikan"></div></div>
+        <div id="bugunKutu"><h2></h2><div id="bugunDogan"></div></div>
+      </aside>
+    </div>
+  </section>
   <div id="anaDuzen">
   <div>
   <div id="anaSekmeler" hidden></div>
@@ -1345,7 +1402,9 @@ function ciz(){
   const anasayfa = bolum === "filmler" && !secili && !kisi && !suz && !q;
   const yanli = bolum === "filmler" && !secili;
   $("kisiAlani").hidden = !kisi;
-  $("anaDuzen").hidden = !!kisi;
+  const sanatciModu = !secili && !kisi && (bolum === "oyuncular" || bolum === "yonetmenler");
+  $("sanatciAlani").hidden = !sanatciModu;
+  $("anaDuzen").hidden = !!kisi || sanatciModu;
   kisiSayfasi(kisi);
   $("anaYan").hidden = !yanli;
   $("anaDuzen").classList.toggle("duzen", yanli);
@@ -1353,8 +1412,8 @@ function ciz(){
   if(anasayfa) sekmeCiz();
   if(yanli){ yanCiz(); robotCiz(secim); filtreCiz(); }
   vitrinCiz(anasayfa);
+  if(sanatciModu){ vitrinCiz(false); sanatciCiz(); yilKapat(); return; }
   let kartlar;
-  const tur = bolum === "oyuncular" ? "oyuncu" : "yonetmen";
   const filmListesi = ["filmler","listem","olmeden","seri"].includes(bolum);
   const kartYap = f => duzenlenebilir(filmKarti(f), () => formAc(f));
   if(filmListesi){
@@ -1382,23 +1441,12 @@ function ciz(){
         ]);
     } else kartlar = secilen.map(kartYap);
     if(secili) kartlar = [];
-  } else {
-    const kayitli = kisiler.filter(k => k.tur === tur);
-    const adlar = [...new Set([...kayitli.map(k => k.ad), ...filmler.flatMap(kisileri)])];
-    kartlar = adlar.filter(uyar).map(ad => {
-      const kayit = kayitli.find(k => k.ad === ad);
-      const k = kart(ad, filmler.filter(f => kisileri(f).includes(ad)).length + " film", kayit && kayit.foto, () => {
-        $("ara").value = ""; location.hash = "kisi-" + encodeURIComponent(ad);
-      });
-      return duzenlenebilir(k, () => kisiFormAc(kayit, tur, ad));
-    });
-  }
+  } else kartlar = [];
   const bos = !kartlar.length && !secili;
   if(admin && !secili && !kisi && !suz && bolum !== "listem" && (!anasayfa || sekme === "yeni")){
     const arti = el("button", null, "kart ekle");
-    arti.append(el("span","+"), el("p", filmListesi ? "Film ekle" : tur === "oyuncu" ? "Oyuncu ekle" : "Yönetmen ekle"));
+    arti.append(el("span","+"), el("p", "Film ekle"));
     arti.onclick = () => {
-      if(!filmListesi) return kisiFormAc(null, tur);
       formAc(null);
       if(bolum === "olmeden") $("filmFormu").elements.izlemeli.checked = true;
     };
@@ -1411,6 +1459,127 @@ function ciz(){
   $("durum").textContent = bos || (anasayfa && !filmler.some(SEKMELER[sekme].suz)) ? (secim ? "Bu seçimlere uyan film yok. Seçeneklerden birkaçını kaldırıp tekrar dene." : "Burada henüz bir şey yok.") : "";
   yilKapat();
 }
+
+/* Oyuncular ve Yönetmenler sayfası: filtre + sıralama */
+let sanatciSinir = 20, sanatciTur = "";
+const ULKE_ADI = { "usa":"ABD", "amerika":"ABD", "amerika birleşik devletleri":"ABD", "united states":"ABD", "turkey":"Türkiye", "turkiye":"Türkiye", "england":"İngiltere", "uk":"İngiltere", "birleşik krallık":"İngiltere", "france":"Fransa", "italy":"İtalya", "germany":"Almanya", "canada":"Kanada" };
+/* Ülke, doğum yerinin son virgülünden sonraki kısımdır: "Sceaux, Fransa" → Fransa */
+function ulkeAdi(yer){
+  const son = (yer || "").split(",").pop().replace(/[().]/g, "").trim();
+  return ULKE_ADI[son.toLocaleLowerCase("tr")] || son;
+}
+function tarihCoz(metin){
+  const t = (metin || "").trim();
+  let m = t.match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})$/);
+  if(m) return { g:+m[1], a:m[2] - 1, y:+m[3] };
+  m = t.match(/^(\d{1,2})\s+(\S+)\s+(\d{4})$/);
+  if(m){ const a = AYLAR.indexOf(m[2].toLocaleLowerCase("tr")); return a < 0 ? null : { g:+m[1], a, y:+m[3] }; }
+  m = t.match(/^(\d{4})$/);
+  return m ? { g:0, a:-1, y:+m[1] } : null;
+}
+function sanatcilar(tur){
+  const alan = f => tur === "oyuncu" ? (f.oyuncular || []) : [f.yonetmen].filter(Boolean);
+  const kayitli = kisiler.filter(k => k.tur === tur);
+  return [...new Set([...kayitli.map(k => k.ad), ...filmler.flatMap(alan)])].map(ad => {
+    const kayit = kayitli.find(k => k.ad === ad), filmleri = filmler.filter(f => alan(f).includes(ad));
+    const dogum = tarihCoz(kayit?.dogum_tarihi);
+    return { ad, kayit, film:filmleri.length, izlenme:filmleri.reduce((t, f) => t + (Number(f.izlenme) || 0), 0),
+      ulke:ulkeAdi(kayit?.dogum_yeri), dogum, sira:dogum ? dogum.y * 10000 + (dogum.a + 1) * 100 + dogum.g : null };
+  });
+}
+const populerlik = (a, b) => b.izlenme - a.izlenme || b.film - a.film || !!b.kayit?.foto - !!a.kayit?.foto || a.ad.localeCompare(b.ad, "tr");
+const SIRALAR = {
+  populer: populerlik,
+  film: (a, b) => b.film - a.film || populerlik(a, b),
+  az: (a, b) => a.ad.localeCompare(b.ad, "tr"),
+  za: (a, b) => b.ad.localeCompare(a.ad, "tr"),
+  genc: (a, b) => (b.sira ?? -Infinity) - (a.sira ?? -Infinity) || populerlik(a, b),
+  yasli: (a, b) => (a.sira ?? Infinity) - (b.sira ?? Infinity) || populerlik(a, b)
+};
+const kisiAdresi = ad => "#kisi-" + encodeURIComponent(ad);
+function sanatciFotosu(kayit, sinif){
+  const kutu = el("a", "🎬", sinif);
+  if(kayit?.foto){
+    const r = el("img"); r.src = kayit.foto; r.alt = ""; r.loading = "lazy";
+    r.onerror = () => kutu.replaceChildren("🎬");
+    kutu.replaceChildren(r);
+  }
+  return kutu;
+}
+function sanatciKarti(x, tur){
+  const kart = el("article", null, "sanatci"), yazi = el("div", null, "sanatciYazi"), ust = el("div", null, "sanatciUst");
+  const foto = sanatciFotosu(x.kayit, "sanatciFoto");
+  foto.href = kisiAdresi(x.ad); foto.setAttribute("aria-label", x.ad);
+  const baslik = el("h2"), bag = el("a", x.ad);
+  bag.href = kisiAdresi(x.ad); baslik.append(bag);
+  ust.append(baslik, el("span", "🎬 " + x.film + " film" + (x.izlenme ? " · " + x.izlenme.toLocaleString("tr-TR") + " izlenme" : "")));
+  yazi.append(ust);
+  const kunye = [x.kayit?.dogum_tarihi, x.ulke].filter(Boolean).join(" • ");
+  if(kunye) yazi.append(el("p", kunye));
+  if(x.kayit?.biyografi) yazi.append(el("p", x.kayit.biyografi, "bio"));
+  if(admin){
+    const d = el("button", "✏️ Düzenle"); d.type = "button";
+    d.onclick = () => kisiFormAc(x.kayit, tur, x.ad);
+    yazi.append(d);
+  }
+  kart.append(foto, yazi);
+  return kart;
+}
+function miniKisi(x){
+  const a = el("a", null, "mini"), yazi = el("div");
+  a.href = kisiAdresi(x.ad);
+  yazi.append(el("b", x.ad), el("small", x.ulke || x.film + " film"));
+  const foto = el("span", null, "miniFoto");
+  foto.append(...sanatciFotosu(x.kayit).childNodes);
+  a.append(foto, yazi);
+  return a;
+}
+function secenekDoldur(secim, ilk, liste){
+  const eski = secim.value;
+  secim.replaceChildren(new Option(ilk, ""), ...liste.map(([ad, deger]) => new Option(ad, deger)));
+  secim.value = liste.some(x => x[1] === eski) ? eski : "";
+}
+function sanatciCiz(){
+  const tur = bolum === "oyuncular" ? "oyuncu" : "yonetmen", cogul = tur === "oyuncu" ? "Oyuncular" : "Yönetmenler";
+  const form = $("sanatciSuz"), alan = form.elements;
+  if(sanatciTur !== tur){ sanatciTur = tur; sanatciSinir = 20; form.reset(); alan.ulke.replaceChildren(); alan.onyil.replaceChildren(); }
+  const tumu = sanatcilar(tur);
+  $("sanatciYol").textContent = cogul;
+  $("sanatciBaslik").textContent = "Tüm " + cogul;
+  secenekDoldur(alan.ulke, "Ülke", [...new Set(tumu.map(x => x.ulke).filter(Boolean))].sort((a, b) => a.localeCompare(b, "tr")).map(u => [u, u]));
+  secenekDoldur(alan.onyil, "Doğum Yılı", [...new Set(tumu.filter(x => x.dogum).map(x => Math.floor(x.dogum.y / 10) * 10))].sort((a, b) => b - a).map(y => [y + " - " + (y + 9), String(y)]));
+  const q = alan.ara.value.trim().toLocaleLowerCase("tr");
+  const uyan = tumu
+    .filter(x => x.ad.toLocaleLowerCase("tr").includes(q))
+    .filter(x => !alan.ulke.value || x.ulke === alan.ulke.value)
+    .filter(x => !alan.cinsiyet.value || x.kayit?.cinsiyet === alan.cinsiyet.value)
+    .filter(x => !alan.onyil.value || (x.dogum && String(Math.floor(x.dogum.y / 10) * 10) === alan.onyil.value))
+    .sort(SIRALAR[alan.sira.value] || populerlik);
+  let yazi = uyan.length + (tur === "oyuncu" ? " oyuncu" : " yönetmen");
+  if(!uyan.length) yazi = tumu.length ? "Bu filtrelere uyan kimse yok." : "Henüz kimse eklenmedi.";
+  const eksik = tumu.filter(x => !x.kayit?.cinsiyet || !x.ulke || !x.dogum).length;
+  if(admin && eksik) yazi += " — " + eksik + " kişide cinsiyet, doğum tarihi ya da doğum yeri eksik; filtrelerde çıkmazlar (bunu yalnız sen görüyorsun).";
+  $("sanatciSayi").textContent = yazi;
+  $("sanatciListe").replaceChildren(...uyan.slice(0, sanatciSinir).map(x => sanatciKarti(x, tur)));
+  $("sanatciDaha").hidden = uyan.length <= sanatciSinir;
+
+  $("sanatciEkle").hidden = !admin;
+  $("sanatciEkle").textContent = tur === "oyuncu" ? "+ Oyuncu Ekle" : "+ Yönetmen Ekle";
+  const one = [...tumu].sort(populerlik).slice(0, 6);
+  $("oneCikanKutu").hidden = !one.length;
+  $("oneCikanKutu").firstElementChild.textContent = "Öne Çıkan " + cogul;
+  $("oneCikan").replaceChildren(...one.map(miniKisi));
+  const b = new Date();
+  const bugun = tumu.filter(x => x.dogum && x.dogum.g === b.getDate() && x.dogum.a === b.getMonth() && !x.kayit.olum_tarihi).sort(populerlik).slice(0, 6);
+  $("bugunKutu").hidden = !bugun.length;
+  $("bugunKutu").firstElementChild.textContent = "Bugün Doğan " + cogul;
+  $("bugunDogan").replaceChildren(...bugun.map(miniKisi));
+}
+$("sanatciSuz").oninput = () => { sanatciSinir = 20; sanatciCiz(); };
+$("sanatciSuz").onsubmit = e => e.preventDefault();
+$("sanatciSuz").onreset = () => setTimeout(() => { sanatciSinir = 20; if(!$("sanatciAlani").hidden) sanatciCiz(); });
+$("sanatciDaha").onclick = () => { sanatciSinir += 20; sanatciCiz(); };
+$("sanatciEkle").onclick = () => kisiFormAc(null, sanatciTur);
 
 async function yukle(){
   const { data, error } = await db.from("filmler").select("*").order("id", { ascending:false });
