@@ -68,6 +68,7 @@ header nav #yilBtn.aktif{border-bottom-color:#fff;font-weight:700}
 .oynMenu button{background:none;color:#ddd;padding:8px 16px;text-align:left;font-weight:400}
 .oynMenu button.secik{background:var(--vurgu);color:#fff}
 .oynMenu p{margin:0;padding:6px 10px}
+.cerceve .oynMenu.ust{top:40px;bottom:auto;right:8px}
 .cerceve .plyr__controls .pasif svg{opacity:.45}
 .cerceve .plyr__controls [data-plyr="cc"].acik{color:var(--vurgu)}
 .cerceve .plyr{--plyr-range-track-height:10px}
@@ -131,6 +132,13 @@ header nav #yilBtn.aktif{border-bottom-color:#fff;font-weight:700}
 #kyorumFormu input:not(.tuzak),#kyorumFormu textarea{width:100%;margin:0}
 #kyorumFormu button{justify-self:center}
 @media(max-width:700px){.kp{grid-template-columns:minmax(0,1fr)}.kpSol #kisiFoto{max-width:220px;margin:0 auto!important}#kisiAlani #filmoSerit{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}}
+#seyirAlani{border:2px solid var(--vurgu)}
+.seyirDil{margin:10px 0;padding:10px 12px;border-radius:8px;background:#8881}
+.seyirDil>div{display:grid;grid-template-columns:1fr;gap:6px;margin-top:6px}
+.seyirDil label{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;gap:8px;margin:0}
+.seyirDil input{margin:0;width:100%}
+#seyirSonuc p{margin:6px 0 0;font-size:14px;overflow-wrap:anywhere}
+.ustKatman button.kal{background:none;min-width:0;padding:0;color:#fff;cursor:pointer}
 #kaynakAlani{margin-bottom:12px}
 #kaynakAlani[hidden]{display:none}
 .ustSekmeler{display:flex}
@@ -575,13 +583,25 @@ button.aktif,button.sil,.slayt,.ok,.kapak,.rozet,.yanListe .im{color:#fff}
     <h2 id="formBaslik"></h2>
     <p class="hata" id="filmBilgi" role="status"></p>
 
-    <fieldset><legend>1. Video linkleri</legend>
-      <label>Film linki (YouTube, Vimeo, archive.org, embed ya da .mp4) <input name="film_link"></label>
-      <label>Fragman linki <input name="fragman_link"></label>
-      <label>Film linkinin dili <select name="ana_dil"><option value="">Belirtilmedi</option><option value="dublaj">TR Dublaj</option><option value="altyazi">TR Altyazı</option><option value="orijinal">Orijinal</option></select></label>
+    <fieldset id="seyirAlani"><legend>★ Seyir Player (kendi oynatıcımız)</legend>
+      <p class="soluk">Doğrudan <b>.mp4</b> ya da <b>.webm</b> linki yapıştır. Her dilde tek link yeter; diğer kaliteler isteğe bağlı.</p>
+      <div class="seyirDil"><b>TR Dublaj</b><div><label>1080p <input data-dil="dublaj" data-kalite="1080" placeholder="https://…/film-1080p.mp4"></label><label>720p <input data-dil="dublaj" data-kalite="720" placeholder="https://…/film-720p.mp4"></label><label>480p <input data-dil="dublaj" data-kalite="480" placeholder="https://…/film-480p.mp4"></label></div></div>
+      <div class="seyirDil"><b>TR Altyazı</b><div><label>1080p <input data-dil="altyazi" data-kalite="1080" placeholder="https://…/film-1080p.mp4"></label><label>720p <input data-dil="altyazi" data-kalite="720" placeholder="https://…/film-720p.mp4"></label><label>480p <input data-dil="altyazi" data-kalite="480" placeholder="https://…/film-480p.mp4"></label></div></div>
+      <div class="seyirDil"><b>Orijinal</b><div><label>1080p <input data-dil="orijinal" data-kalite="1080" placeholder="https://…/film-1080p.mp4"></label><label>720p <input data-dil="orijinal" data-kalite="720" placeholder="https://…/film-720p.mp4"></label><label>480p <input data-dil="orijinal" data-kalite="480" placeholder="https://…/film-480p.mp4"></label></div></div>
+      <button type="button" id="seyirDene">Linkleri kontrol et</button>
+      <div id="seyirSonuc" role="status"></div>
       <label>Altyazı dosyası (.srt ya da .vtt) <input type="file" id="altyaziDosya" accept=".srt,.vtt"></label>
       <p class="soluk" id="altyaziDurum"></p>
       <button type="button" id="altyaziSil" hidden>Altyazıyı kaldır</button>
+    </fieldset>
+
+    <fieldset><legend>1. Diğer oynatıcılar (YouTube, embed)</legend>
+      <label>Film linki (YouTube, Vimeo, archive.org, embed ya da .mp4) <input name="film_link"></label>
+      <label>Fragman linki <input name="fragman_link"></label>
+      <label>Film linkinin dili <select name="ana_dil"><option value="">Belirtilmedi</option><option value="dublaj">TR Dublaj</option><option value="altyazi">TR Altyazı</option><option value="orijinal">Orijinal</option></select></label>
+
+
+
       <button type="button" id="otoDoldur">✨ Linkten otomatik doldur</button>
       <p class="soluk" id="otoBilgi" role="status">Linki yapıştırınca boş alanlar kendiliğinden doldurulur.</p>
     </fieldset>
@@ -743,13 +763,24 @@ function oynat(adres){
   if(plyr){ simgeleriDegistir(); plyr.on("ready", simgeleriDegistir); }
 }
 
+const KALITELER = ["1080","720","480"];
 function kaynaklar(f){
+  const hepsi = Array.isArray(f.alternatifler) ? f.alternatifler : [];
+  const seyir = ["dublaj","altyazi","orijinal",""].map(dil => {
+    const kaliteler = {};
+    hepsi.filter(x => x.seyir && (x.dil || "") === dil && x.link).forEach(x => kaliteler[x.kalite] = x.link);
+    const ilk = KALITELER.find(q => kaliteler[q]);
+    return ilk ? { ad:"Seyir Player", link:kaliteler[ilk], dil, kaliteler } : null;
+  }).filter(Boolean);
+  const seyirLinkleri = seyir.flatMap(k => Object.values(k.kaliteler));
   return [
-    { ad:"Film", link:f.film_link, dil:f.ana_dil },
-    ...(Array.isArray(f.alternatifler) ? f.alternatifler : []),
+    ...seyir,
+    ...(seyirLinkleri.includes(f.film_link) ? [] : [{ ad:"Film", link:f.film_link, dil:f.ana_dil }]),
+    ...hepsi.filter(x => !x.seyir),
     { ad:"Fragman", link:f.fragman_link }
   ].filter(k => k.link);
 }
+let seciliKalite = "";
 
 const DIL_ADI = { dublaj:"TR Dublaj", altyazi:"TR Altyazı", orijinal:"Orijinal" };
 let calanSira = 0, altSatirlari = [], altAcik = false, altFilm = null;
@@ -759,7 +790,7 @@ function sec(sira, zaman){
   calanSira = sira;
   kaynakCiz(secili, sira);
   $("kapak").hidden = true;
-  oynat(k ? k.link : "");
+  oynat(k ? (k.kaliteler && k.kaliteler[seciliKalite]) || k.link : "");
   oynaticiEkleri();
   if(k && (k.ad !== "Fragman" || kaynaklar(secili).length === 1)) izlenmeSay(secili);
   if(plyr){
@@ -802,9 +833,28 @@ function oynaticiEkleri(){
   if(!video) return;
   video.addEventListener("loadedmetadata", () => {
     if(!video.videoHeight) return;
-    const k = el("div", "Kalite:", "kal");
-    k.append(el("b", video.videoHeight + "p"));
+    const secenekler = KALITELER.filter(q => simdiki.kaliteler && simdiki.kaliteler[q]);
+    const coklu = secenekler.length > 1;
+    const k = el(coklu ? "button" : "div", "Kalite:", "kal");
+    const secili = secenekler.includes(seciliKalite) ? seciliKalite : secenekler[0];
+    k.append(el("b", secili ? secili + "p" + (coklu ? " ▾" : "") : video.videoHeight + "p"));
     ust.prepend(k);
+    if(!coklu) return;
+    k.type = "button";
+    k.onclick = e => {
+      e.stopPropagation();
+      const menu = kap.querySelector(".oynMenu");
+      if(!menu) return;
+      if(!menu.hidden){ menu.hidden = true; return; }
+      menu.classList.add("ust");
+      menu.replaceChildren(...secenekler.map(q => {
+        const d = el("button", q + "p", q === secili ? "secik" : "");
+        d.type = "button";
+        d.onclick = () => { if(q !== secili){ seciliKalite = q; dileGec(calanSira); } else menu.hidden = true; };
+        return d;
+      }));
+      menu.hidden = false;
+    };
   }, { once:true });
   if(!plyr) return;
 
@@ -827,7 +877,7 @@ function oynaticiEkleri(){
     return d;
   };
   const menu = el("div", null, "oynMenu"); menu.hidden = true; kap.append(menu);
-  const goster = (...icerik) => { menu.replaceChildren(...icerik); menu.hidden = false; };
+  const goster = (...icerik) => { menu.classList.remove("ust"); menu.replaceChildren(...icerik); menu.hidden = false; };
   const kulak = dugme("kulaklik", "Dil seç"), cc = dugme("cc", "Altyazı");
   kulak.classList.toggle("pasif", dilSecenekleri(secili).length < 2);
   kulak.onclick = () => {
@@ -870,7 +920,7 @@ async function altyaziGetir(id){
 function oynaticiAdi(link){
   let adres;
   try{ adres = new URL(temizle(link), location.href); }catch(e){ return "Oynatıcı"; }
-  if(/\.(mp4|webm)$/i.test(adres.pathname) && !adres.hostname.endsWith("archive.org")) return "Seyirci Player";
+  if(/\.(mp4|webm)$/i.test(adres.pathname) && !adres.hostname.endsWith("archive.org")) return "Seyir Player";
   const bilinen = { "youtube.com":"YouTube", "youtu.be":"YouTube", "vimeo.com":"Vimeo", "archive.org":"Archive", "vidmoly":"VidMoly", "ok.ru":"OK.ru", "mail.ru":"Mail.ru", "dailymotion.com":"Dailymotion" };
   const bulunan = Object.keys(bilinen).find(k => adres.hostname.includes(k));
   if(bulunan) return bilinen[bulunan];
@@ -1588,7 +1638,8 @@ function formAc(film){
   const form = $("filmFormu");
   form.reset();
   $("altSatirlar").replaceChildren();
-  (film && film.alternatifler || []).forEach(altSatirEkle);
+  (film && film.alternatifler || []).filter(k => !k.seyir).forEach(altSatirEkle);
+  $("seyirSonuc").replaceChildren();
   yeniAltyazi = null;
   $("altyaziDurum").textContent = film && altFilm === film.id && altSatirlari.length ? "Kayıtlı altyazı var (" + altSatirlari.length + " satır)." : "";
   $("altyaziSil").hidden = !(film && altFilm === film.id && altSatirlari.length);
@@ -1596,6 +1647,10 @@ function formAc(film){
   $("formBaslik").textContent = film ? "Filmi düzenle" : "Yeni film";
   $("filmHata").textContent = "";
   if(film) for(const alan of ["ad","yil","yonetmen","ozet","tur","sure","orijinal_ad","ulke","dil","kalite","seri","imdb_puan","imdb_link","kapak","poster","film_link","fragman_link","ana_dil"]) form.elements[alan].value = film[alan] ?? "";
+  if(film) (film.alternatifler || []).filter(k => k.seyir).forEach(k => {
+    const kutu = form.querySelector('#seyirAlani input[data-dil="' + (k.dil || "dublaj") + '"][data-kalite="' + k.kalite + '"]');
+    if(kutu) kutu.value = k.link;
+  });
   if(film) form.elements.oyuncular.value = (film.oyuncular || []).join(", ");
   formNo++;
   $("filmBilgi").textContent = "";
@@ -1878,6 +1933,47 @@ document.body.append(karartma);
 addEventListener("keydown", e => { if(e.key === "Escape" && !document.querySelector("dialog[open]") && document.body.classList.contains("sinema")) sinemaModu(false); });
 $("altEkle").onclick = () => altSatirEkle();
 
+const videoMu = adres => /\.(mp4|webm)$/i.test(String(adres).split("?")[0]);
+const seyirOku = () => [...document.querySelectorAll("#seyirAlani input[data-dil]")]
+  .map(x => ({ ad:"Seyir Player", seyir:true, dil:x.dataset.dil, kalite:x.dataset.kalite, link:temizle(x.value) }))
+  .filter(k => k.link);
+
+/* Videonun açılıp açılmadığını, çözünürlüğünü ve süresini okur */
+function videoBilgisi(adres){
+  return new Promise(bitti => {
+    const v = document.createElement("video");
+    const son = sonuc => { clearTimeout(zaman); v.removeAttribute("src"); v.load(); bitti(sonuc); };
+    const zaman = setTimeout(() => son(null), 20000);
+    v.preload = "metadata";
+    v.onloadedmetadata = () => son({ en:v.videoWidth, boy:v.videoHeight, sure:v.duration });
+    v.onerror = () => son(null);
+    v.src = adres;
+  });
+}
+$("seyirDene").onclick = async () => {
+  const form = $("filmFormu"), no = formNo, kutu = $("seyirSonuc"), liste = seyirOku();
+  if(!liste.length){ kutu.replaceChildren(el("p", "Önce en az bir link yapıştır.")); return; }
+  $("seyirDene").disabled = true;
+  kutu.replaceChildren();
+  for(const k of liste){
+    const satir = el("p", "⏳ " + DIL_ADI[k.dil] + " " + k.kalite + "p deneniyor…");
+    kutu.append(satir);
+    const etiket = DIL_ADI[k.dil] + " " + k.kalite + "p: ";
+    if(!videoMu(k.link)){
+      satir.textContent = "✗ " + etiket + (k.link.includes("archive.org/details/") ? "bu sayfa adresi. Dosyanın /download/ ile başlayan .mp4 linkini kopyala." : "link .mp4 ya da .webm ile bitmiyor.");
+      continue;
+    }
+    const b = await videoBilgisi(k.link);
+    if(no !== formNo) break;
+    if(!b){ satir.textContent = "✗ " + etiket + "video açılmadı. Linki tarayıcıda deneyip kontrol et."; continue; }
+    const dakika = Math.max(1, Math.round(b.sure / 60));
+    satir.textContent = "✓ " + etiket + "çalışıyor (" + b.en + "×" + b.boy + ", " + dakika + " dk)";
+    if(isFinite(b.sure) && !form.elements.sure.value) form.elements.sure.value = dakika;
+    if(!form.elements.kalite.value) form.elements.kalite.value = b.en >= 3800 ? "4K" : b.en >= 1900 ? "Full HD" : b.en >= 1200 ? "HD" : "SD";
+  }
+  $("seyirDene").disabled = false;
+};
+
 $("hataBtn").onclick = () => { $("hataDurum").textContent = ""; $("hataGonder").disabled = false; $("hataPenceresi").showModal(); };
 $("hataKapat").onclick = () => $("hataPenceresi").close();
 $("hataGonder").onclick = async () => {
@@ -2016,6 +2112,10 @@ $("filmFormu").onsubmit = async e => {
       return { ad: ad.value.trim() || "Alternatif " + (i + 1), link: temizle(link.value), dil: satir.querySelector("select").value };
     }).filter(k => k.link)
   };
+  const seyirGirisleri = seyirOku();
+  const hatali = seyirGirisleri.find(k => !videoMu(k.link));
+  if(hatali){ $("filmHata").textContent = "Seyir Player (" + DIL_ADI[hatali.dil] + " " + hatali.kalite + "p): link .mp4 ya da .webm ile bitmeli."; return; }
+  film.alternatifler = [...seyirGirisleri, ...film.alternatifler];
   if(filmler.some(f => "oneri" in f) || form.elements.oneri.checked) film.oneri = form.elements.oneri.checked;
   if(filmler.some(f => "izlemeli" in f) || form.elements.izlemeli.checked) film.izlemeli = form.elements.izlemeli.checked;
   if(filmler.some(f => "seri" in f) || v("seri")) film.seri = v("seri");
